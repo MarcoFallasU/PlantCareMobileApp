@@ -1,0 +1,8 @@
+export const COLORS = {
+  PRINCETON_ORANGE: "#F58025",
+  BERRY_LIPSTICK: "#d90368ff",
+  ROYAL_PLUM: "#820263ff",
+  MIDNIGHT_VIOLET: "#291720ff",
+  JUNGLE_GREEN: "#04a777ff",
+  SOFT_WHITE: "#fff8f0"
+};
