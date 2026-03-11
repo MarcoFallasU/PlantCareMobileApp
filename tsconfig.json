@@ -13,5 +13,5 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
-, "src/components/ScreenWrapper.style"  ]
+, "src/components/ScreenWrapper.style", "src/screens/UserPlantList"  ]
 }
