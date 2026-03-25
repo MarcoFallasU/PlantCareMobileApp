@@ -16,23 +16,20 @@ interface ThemeColors {
 
   container: string;
 
-  
   primaryDisabled: string;
   primaryPressed: string;
   errorDisabled: string;
   errorPressed: string;
 }
 
-
-
 interface ThemeTypography {
   fontFamily: string;
-  titleLg: number;   
-  titleMd: number;   
-  titleSm: number;   
-  bodyLg: number;    
-  bodyMd: number;   
-  caption: number;   
+  titleLg: number;
+  titleMd: number;
+  titleSm: number;
+  bodyLg: number;
+  bodyMd: number;
+  caption: number;
 
   weightRegular: "400" | "normal";
   weightMedium: "500";
@@ -40,20 +37,20 @@ interface ThemeTypography {
 }
 
 interface ThemeSpacing {
-  xs: number;   
-  sm: number;   
-  md: number;  
-  lg: number;  
-  xl: number;  
-  xxl: number; 
+  xs: number;
+  sm: number;
+  md: number;
+  lg: number;
+  xl: number;
+  xxl: number;
 }
 
 interface ThemeRadius {
-  sm: number;   
-  md: number;   
-  lg: number;  
-  xl: number;   
-  full: number; 
+  sm: number;
+  md: number;
+  lg: number;
+  xl: number;
+  full: number;
 }
 
 export interface AppTheme {
@@ -64,71 +61,78 @@ export interface AppTheme {
   radius: ThemeRadius;
 }
 
-
+// ─── Palette (unchanged) ───────────────────────────────────────────────────
 const palette = {
-  DEEP_PURPLE:     "#10002B",
-  DARK_PURPLE:     "#240046",
-  MID_PURPLE:      "#3C096C",
-  VIOLET:          "#5A189A",
-  LIGHT_VIOLET:    "#7B2CBF",
-  LILAC:           "#9D4EDD",
-  BLUE_LILAC:      "#7AA6E8",
-  LIGHT_BLUE:      "#4CC9F0",
-  TURQUOISE:       "#6ce76c",
-  MINT_GREEN:      "#b9ffe3",
-  LIGHT_GREEN:     "#e1faee",
-  PASTEL_GREEN:    "#ffffff",
+  DEEP_PURPLE:  "#10002B",
+  DARK_PURPLE:  "#240046",
+  MID_PURPLE:   "#3C096C",
+  VIOLET:       "#5A189A",
+  LIGHT_VIOLET: "#7B2CBF",
+  LILAC:        "#9D4EDD",
+  BLUE_LILAC:   "#7AA6E8",
+  LIGHT_BLUE:   "#4CC9F0",
+  TURQUOISE:    "#6ce76c",
+  MINT_GREEN:   "#b9ffe3",
+  LIGHT_GREEN:  "#e1faee",
+  PASTEL_GREEN: "#ffffff",
 } as const;
 
+// ─── Light ─────────────────────────────────────────────────────────────────
+// Strategy: near-white background, almost-neutral surfaces, VIOLET is the
+// single dominant accent (like the yellow in the reference images).
+// Secondary/turquoise is demoted — used only for positive indicators.
 const lightColors: ThemeColors = {
-  background:      "#F5F0FF",
-  surface:         "#FFFFFF",
-  primary:         palette.VIOLET,
-  secondary:       palette.TURQUOISE,
+  background:      "#FAFAFA",        // near-white, not tinted
+  surface:         "#FFFFFF",        // pure white cards
+  primary:         palette.VIOLET,   // THE accent — does all the work
+  secondary:       palette.TURQUOISE,// streak / positive only
   error:           "#C62828",
 
-  textPrimary:     palette.DEEP_PURPLE,
-  textSecondary:   palette.MID_PURPLE,
+  textPrimary:     "#0A0A0A",        // almost black — sharp contrast
+  textSecondary:   "#6B6B6B",        // neutral mid-grey, not purple-tinted
   textOnPrimary:   "#FFFFFF",
-  textSpecial:     palette.LIGHT_BLUE,
+  textSpecial:     palette.LILAC,    // lighter violet for subtle highlights
 
-  container:       palette.PASTEL_GREEN,
+  container:       "#F2F2F2",        // neutral light grey containers
 
-  primaryDisabled: palette.LILAC,
+  primaryDisabled: "#C8A8EC",        // desaturated violet
   primaryPressed:  palette.MID_PURPLE,
   errorDisabled:   "#EF9A9A",
   errorPressed:    "#B71C1C",
 };
 
+// ─── Dark ──────────────────────────────────────────────────────────────────
+// Strategy: very dark near-black background, LILAC is the single dominant
+// accent. Surfaces are barely-lifted darks. Mint green demoted to positive only.
 const darkColors: ThemeColors = {
-  background:      palette.DEEP_PURPLE,
-  surface:         palette.DARK_PURPLE,
-  primary:         palette.LILAC,
+  background:      "#0D0D0D",        // near-black, not purple-tinted
+  surface:         "#1A1A1A",        // dark neutral surface
+  primary:         palette.LILAC,    // THE accent in dark mode
   secondary:       palette.MINT_GREEN,
   error:           "#EF5350",
 
-  textPrimary:     palette.PASTEL_GREEN,
-  textSecondary:   palette.LIGHT_BLUE,
-  textOnPrimary:   palette.DEEP_PURPLE,
-  textSpecial:     palette.TURQUOISE,
+  textPrimary:     "#F5F5F5",        // near-white
+  textSecondary:   "#888888",        // neutral mid-grey
+  textOnPrimary:   "#0D0D0D",        // dark text on lilac buttons
+  textSpecial:     palette.LIGHT_BLUE,
 
-  container:       palette.MID_PURPLE,
+  container:       "#242424",        // slightly lifted dark neutral
 
   primaryDisabled: palette.LIGHT_VIOLET,
   primaryPressed:  palette.BLUE_LILAC,
   errorDisabled:   "#EF9A9A",
   errorPressed:    "#B71C1C",
 };
+
+// ─── Shared tokens (unchanged) ─────────────────────────────────────────────
 const sharedTypography: ThemeTypography = {
   fontFamily:    "System",
-
   titleLg:       28,
   titleMd:       22,
   titleSm:       18,
   bodyLg:        16,
   bodyMd:        14,
   caption:       12,
-
   weightRegular: "400",
   weightMedium:  "500",
   weightBold:    "700",

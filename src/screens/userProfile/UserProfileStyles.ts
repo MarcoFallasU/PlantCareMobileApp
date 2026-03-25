@@ -5,7 +5,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export function useProfilesStyles() {
   const { colors, typography, spacing, radius } = useAppTheme();
   const insets = useSafeAreaInsets();
+
   return StyleSheet.create({
+    // ── Root ────────────────────────────────────────────────────────────────
     scroll: {
       flex: 1,
       backgroundColor: colors.background,
@@ -15,6 +17,8 @@ export function useProfilesStyles() {
       paddingBottom: spacing.xl,
       gap: spacing.md,
     },
+
+    // ── Animated header ─────────────────────────────────────────────────────
     headerInner: {
       flex: 1,
       flexDirection: "row",
@@ -23,8 +27,8 @@ export function useProfilesStyles() {
       paddingHorizontal: spacing.lg,
       paddingTop: insets.top + spacing.sm,
       paddingBottom: spacing.sm,
+      // No background here — BlurView handles it
     },
-
     header: {
       position: "absolute",
       top: 0,
@@ -35,35 +39,42 @@ export function useProfilesStyles() {
       alignItems: "center",
       gap: spacing.md,
       padding: spacing.lg,
-      backgroundColor: colors.background + "CC",
-      borderBottomWidth: 1,
-      borderBottomColor: colors.textOnPrimary + "20",
+      backgroundColor: colors.background + "E0",
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.textPrimary + "18",
     },
+
+    // ── Avatar ───────────────────────────────────────────────────────────────
+    // Bold primary-colored ring — the accent pops against the neutral surface
     avatar: {
       width: 80,
       height: 80,
       borderRadius: radius.full,
-      borderWidth: 2,
+      borderWidth: 3,
       borderColor: colors.primary,
     },
+
+    // ── Header text block ────────────────────────────────────────────────────
     headerText: {
       flex: 1,
       gap: spacing.xs,
     },
-
     name: {
       fontFamily: typography.fontFamily,
       fontSize: typography.titleMd,
       fontWeight: typography.weightBold,
-      color: colors.textPrimary,
+      color: colors.textPrimary,       // sharp near-black/white — no color
+      letterSpacing: -0.5,             // tight, editorial feel
     },
     nickname: {
       fontFamily: typography.fontFamily,
       fontSize: typography.bodyMd,
       fontWeight: typography.weightRegular,
-      color: colors.textSecondary,
+      color: colors.textSecondary,     // neutral grey, not purple
     },
 
+    // ── Badges ───────────────────────────────────────────────────────────────
+    // Reference aesthetic: one dominant color badge, others are outlines/ghost
     badgesRow: {
       flexDirection: "row",
       flexWrap: "wrap",
@@ -75,18 +86,21 @@ export function useProfilesStyles() {
       paddingVertical: spacing.xs,
       borderRadius: radius.full,
     },
+    // Filled primary — the accent badge (like yellow CTA in reference)
     badgeGreen: {
       paddingHorizontal: spacing.sm,
       paddingVertical: spacing.xs,
       borderRadius: radius.full,
-      backgroundColor: colors.secondary,
+      backgroundColor: colors.secondary,  // turquoise/mint — positive indicator
     },
+    // Solid primary — visibility/privacy status
     badgeOrange: {
-      backgroundColor: colors.primary,
+      backgroundColor: colors.primary,    // full violet/lilac
     },
+    // Ghost/outline — secondary info, no fill noise
     badgePlum: {
-      backgroundColor: colors.container,
-      borderWidth: 1,
+      backgroundColor: "transparent",
+      borderWidth: 1.5,
       borderColor: colors.primary,
     },
     badgeText: {
@@ -95,34 +109,48 @@ export function useProfilesStyles() {
       fontWeight: typography.weightMedium,
       color: colors.textOnPrimary,
     },
+    // Text on ghost badge uses primary color
+    badgeTextOutline: {
+      fontFamily: typography.fontFamily,
+      fontSize: typography.caption,
+      fontWeight: typography.weightMedium,
+      color: colors.primary,
+    },
 
+    // ── Stats row ─────────────────────────────────────────────────────────────
     statsRow: {
       flexDirection: "row",
       gap: spacing.md,
     },
+    // Neutral card — no color, just structure
     statCard: {
       flex: 1,
       alignItems: "center",
-      paddingVertical: spacing.md,
-      backgroundColor: colors.container + "99",
+      paddingVertical: spacing.lg,
+      backgroundColor: colors.container,
       borderRadius: radius.lg,
     },
+    // Active/tappable card — primary fill, this is where the accent lives
     touchableStatCard: {
       flex: 1,
       alignItems: "center",
-      paddingVertical: spacing.md,
+      paddingVertical: spacing.lg,
       borderRadius: radius.lg,
-      borderWidth: 1,
-      borderColor: colors.textOnPrimary + "30",
-      borderTopColor: colors.textOnPrimary + "70",
-      overflow: "hidden",
-      backgroundColor: colors.primary + "99",
+      backgroundColor: colors.primary,   // solid accent, no opacity noise
     },
     statNumber: {
       fontFamily: typography.fontFamily,
       fontSize: typography.titleSm,
       fontWeight: typography.weightBold,
       color: colors.textPrimary,
+      letterSpacing: -0.3,
+    },
+    statNumberOnPrimary: {
+      fontFamily: typography.fontFamily,
+      fontSize: typography.titleSm,
+      fontWeight: typography.weightBold,
+      color: colors.textOnPrimary,       // white on violet card
+      letterSpacing: -0.3,
     },
     statLabel: {
       fontFamily: typography.fontFamily,
@@ -130,48 +158,52 @@ export function useProfilesStyles() {
       fontWeight: typography.weightRegular,
       color: colors.textSecondary,
       marginTop: spacing.xs,
-
     },
     touchableStatLabel: {
       fontFamily: typography.fontFamily,
       fontSize: typography.caption,
-      fontWeight: typography.weightRegular,
-      color: colors.secondary,
+      fontWeight: typography.weightMedium,
+      color: colors.textOnPrimary + "CC", // slightly muted white on violet
       marginTop: spacing.xs,
-      textDecorationLine: "underline",
-
     },
 
+    // ── Info cards ────────────────────────────────────────────────────────────
+    // Neutral container — no tint, clean separation via subtle border
     card: {
-      backgroundColor: colors.container + "99",
+      backgroundColor: colors.surface,
       borderRadius: radius.lg,
       padding: spacing.lg,
       gap: spacing.xs,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.textPrimary + "12",
     },
     cardTitle: {
       fontFamily: typography.fontFamily,
       fontSize: typography.titleSm,
       fontWeight: typography.weightBold,
       color: colors.textPrimary,
+      letterSpacing: -0.3,
     },
     cardText: {
       fontFamily: typography.fontFamily,
       fontSize: typography.bodyMd,
       fontWeight: typography.weightRegular,
       color: colors.textSecondary,
-      lineHeight: typography.bodyMd * 1.5,
+      lineHeight: typography.bodyMd * 1.6,
     },
 
+    // ── Tags ──────────────────────────────────────────────────────────────────
     tagsWrap: {
       flexDirection: "row",
       flexWrap: "wrap",
       gap: spacing.sm,
       marginTop: spacing.xs,
     },
+    // Tags use primary as fill — same accent, consistent visual language
     tag: {
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.xs,
-      backgroundColor: colors.secondary,
+      backgroundColor: colors.primary,
       borderRadius: radius.full,
     },
     tagText: {
