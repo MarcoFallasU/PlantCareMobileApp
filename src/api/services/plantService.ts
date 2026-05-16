@@ -35,4 +35,8 @@ export const plantService = {
   delete: async (plantId: string): Promise<void> => {
     await client.delete(ROUTES.PLANTS.BY_ID(plantId));
   },
+  create: async (plant: Omit<Plant, "id">): Promise<Plant> => {
+    const { data } = await client.post<Plant>(ROUTES.PLANTS.ALL, plant);
+    return data;
+  },
 };

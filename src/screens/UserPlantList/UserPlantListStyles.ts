@@ -1,126 +1,285 @@
-import { useAppTheme } from "@/theme/designSystem";
+import { AppTheme } from "@/theme/designSystem";
 import { StyleSheet } from "react-native";
 
-export function usePlantListStyles() {
-  const { colors, typography, spacing, radius } = useAppTheme();
+export const SHADOW_OFFSET = { x: 4, y: 4 };
+
+export const HEALTH_COLORS: Record<string, string> = {
+  great:             "#22c55e",
+  okay:              "#FFD500",
+  "needs-attention": "#E5484D",
+};
+
+export const HEALTH_LABELS: Record<string, string> = {
+  great:             "✓ Saludable",
+  okay:              "~ Estable",
+  "needs-attention": "! Atención",
+};
+
+export function usePlantListStyles(theme: AppTheme) {
+  const { colors, typography, spacing } = theme;
 
   return StyleSheet.create({
     scroll: {
       flex: 1,
       backgroundColor: colors.background,
-      padding: spacing.lg,
     },
     content: {
-      padding: spacing.lg,
-      gap: spacing.md,
+      paddingHorizontal: spacing.lg,
+      paddingBottom: spacing.xxl + 80,
+      gap: spacing.lg,
     },
 
-    header: {
-      marginBottom: spacing.sm,
-      gap: spacing.xs,
+    searchWrapper: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.surface,
+      borderWidth: 2,
+      borderColor: colors.textPrimary,
+      paddingHorizontal: spacing.md,
+      gap: spacing.sm,
     },
-    headerTitle: {
+    searchInput: {
+      flex: 1,
+      height: 44,
+      fontSize: typography.bodyMd,
       fontFamily: typography.fontFamily,
-      fontSize:   typography.titleLg,
-      fontWeight: typography.weightBold,
-      color:      colors.textPrimary,
-    },
-    headerSubtitle: {
-      fontFamily: typography.fontFamily,
-      fontSize:   typography.bodyMd,
       fontWeight: typography.weightRegular,
-      color:      colors.textSecondary,
+      color: colors.textOnSurface,
+      padding: 0,
     },
 
-    card: {
-      backgroundColor:  colors.container,
-      borderRadius:     radius.lg,
-      flexDirection:    "row",
-      overflow:         "hidden",
-      shadowColor:      colors.textPrimary,
-      shadowOffset:     { width: 0, height: 2 },
-      shadowOpacity:    0.08,
-      shadowRadius:     4,
-      elevation:        2,
+    filterRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
     },
-    plantImage: {
-      width:  100,
-      height: "100%",
+    filterScroll: {
+      flex: 1,
     },
-    cardBody: {
-      flex:    1,
-      padding: spacing.md,
-      gap:     spacing.xs,
+    filterScrollContent: {
+      gap: spacing.sm,
+      paddingBottom: 2,
     },
-
-    cardTop: {
-      flexDirection:  "row",
-      justifyContent: "space-between",
-      alignItems:     "flex-start",
-      gap:            spacing.xs,
+    filterChip: {
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs,
+      borderWidth: 2,
+      borderColor: colors.textPrimary,
+      backgroundColor: colors.surface,
     },
-    plantName: {
-      fontFamily: typography.fontFamily,
-      fontSize:   typography.titleSm,
-      fontWeight: typography.weightBold,
-      color:      colors.textPrimary,
-      flexShrink: 1,
-    },
-    plantSpecies: {
-      fontFamily:  typography.fontFamily,
-      fontSize:    typography.caption,
-      fontWeight:  typography.weightRegular,
-      color:       colors.textSecondary,
-      fontStyle:   "italic",
-    },
-
-    healthBadge: {
-      paddingHorizontal: spacing.sm,
-      paddingVertical:   2,
-      borderRadius:      radius.full,
-    },
-    health_great: {
-      backgroundColor: colors.secondary,
-    },
-    health_okay: {
+    filterChipActive: {
       backgroundColor: colors.primary,
     },
-    "health_needs-attention": {
-      backgroundColor: colors.error,
-    },
-    healthText: {
+    filterChipText: {
+      fontSize: typography.caption,
       fontFamily: typography.fontFamily,
-      fontSize:   typography.caption,
       fontWeight: typography.weightMedium,
-      color:      colors.textOnPrimary,
+      color: colors.textOnSurface,
+    },
+    filterChipTextActive: {
+      fontWeight: typography.weightBold,
+      color: colors.textOnPrimary,
     },
 
-    cardMeta: {
-      flexDirection:  "row",
-      alignItems:     "center",
-      marginTop:      spacing.xs,
-      gap:            spacing.sm,
+    grid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: spacing.lg,
     },
-    metaItem: {
-      gap: 2,
+
+    cardWrapper: {
+      width: "47%",
     },
-    metaLabel: {
+    cardShadow: {
+      position: "absolute",
+      top: SHADOW_OFFSET.y,
+      left: SHADOW_OFFSET.x,
+      right: -SHADOW_OFFSET.x,
+      bottom: -SHADOW_OFFSET.y,
+      backgroundColor: colors.textPrimary,
+      opacity: 0.2,
+    },
+    card: {
+      backgroundColor: colors.surface,
+      borderWidth: 2,
+      borderColor: colors.textPrimary,
+      overflow: "hidden",
+    },
+    cardAlt: {
+      backgroundColor: colors.container,
+    },
+    plantImage: {
+      width: "100%",
+      aspectRatio: 1,
+      backgroundColor: colors.container,
+      borderBottomWidth: 2,
+      borderBottomColor: colors.textPrimary,
+    },
+    cardBody: {
+      padding: spacing.sm,
+      gap: spacing.xs,
+    },
+    plantName: {
+      fontSize: typography.bodyMd,
       fontFamily: typography.fontFamily,
-      fontSize:   typography.caption,
-      fontWeight: typography.weightRegular,
-      color:      colors.textSecondary,
+      fontWeight: typography.weightBold,
+      color: colors.textOnSurface,
+      letterSpacing: -0.2,
     },
-    metaValue: {
+    plantSpecies: {
+      fontSize: typography.caption,
       fontFamily: typography.fontFamily,
-      fontSize:   typography.caption,
       fontWeight: typography.weightMedium,
-      color:      colors.textPrimary,
+      color: colors.accent,
     },
-    metaDivider: {
-      width:           1,
-      height:          24,
-      backgroundColor: colors.textSecondary,
-      opacity:         0.3,
+    cardDivider: {
+      borderTopWidth: 1,
+      borderStyle: "dashed",
+      borderColor: colors.textPrimary,
+      opacity: 0.3,
+    },
+    cardFooter: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    lastWateredRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 3,
+    },
+    lastWateredText: {
+      fontSize: typography.caption - 1,
+      fontFamily: typography.fontFamily,
+      fontWeight: typography.weightRegular,
+      color: colors.textSecondary,
+    },
+    healthDot: {
+      width: 8,
+      height: 8,
+      borderWidth: 1.5,
+      borderColor: colors.textPrimary,
+    },
+    menuTrigger: {
+      position: "absolute",
+      top: spacing.xs,
+      right: spacing.xs,
+      width: 28,
+      height: 28,
+      borderWidth: 2,
+      borderColor: colors.textPrimary,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.container,
+      zIndex: 1,
+    },
+
+    menuOverlay: {
+      flex: 1,
+      backgroundColor: "transparent",
+    },
+    dropdown: {
+      backgroundColor: colors.surface,
+      borderWidth: 2,
+      borderColor: colors.textPrimary,
+      minWidth: 140,
+      overflow: "hidden",
+    },
+    dropdownShadow: {
+      position: "absolute",
+      top: SHADOW_OFFSET.y,
+      left: SHADOW_OFFSET.x,
+      right: -SHADOW_OFFSET.x,
+      bottom: -SHADOW_OFFSET.y,
+      backgroundColor: colors.textPrimary,
+      opacity: 0.2,
+    },
+    dropdownItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+      paddingVertical: spacing.md,
+      paddingHorizontal: spacing.md,
+    },
+    dropdownItemDelete: {
+      borderTopWidth: 1,
+      borderStyle: "dashed",
+      borderColor: colors.textPrimary,
+    },
+    dropdownText: {
+      fontFamily: typography.fontFamily,
+      fontSize: typography.bodyMd,
+      fontWeight: typography.weightMedium,
+      color: colors.textOnSurface,
+    },
+    dropdownTextDelete: {
+      color: colors.error,
+    },
+
+    emptyWrapper: {
+      marginBottom: SHADOW_OFFSET.y,
+    },
+    emptyShadow: {
+      position: "absolute",
+      top: SHADOW_OFFSET.y,
+      left: SHADOW_OFFSET.x,
+      right: -SHADOW_OFFSET.x,
+      bottom: -SHADOW_OFFSET.y,
+      backgroundColor: colors.textPrimary,
+      opacity: 0.2,
+    },
+    emptyCard: {
+      backgroundColor: colors.surface,
+      borderWidth: 2,
+      borderColor: colors.textPrimary,
+      padding: spacing.xxl,
+      alignItems: "center",
+      gap: spacing.md,
+    },
+    emptyIconBox: {
+      width: 56,
+      height: 56,
+      borderWidth: 2,
+      borderColor: colors.textPrimary,
+      backgroundColor: colors.container,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    emptyTitle: {
+      fontSize: typography.bodyLg,
+      fontFamily: typography.fontFamily,
+      fontWeight: typography.weightBold,
+      color: colors.textOnSurface,
+    },
+    emptySubtitle: {
+      fontSize: typography.caption,
+      fontFamily: typography.fontFamily,
+      fontWeight: typography.weightRegular,
+      color: colors.textSecondary,
+      textAlign: "center",
+    },
+
+    centered: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      padding: spacing.xxl,
+      backgroundColor: colors.background,
+    },
+    errorText: {
+      color: colors.error,
+      fontFamily: typography.fontFamily,
+      fontSize: typography.bodyMd,
+      textAlign: "center",
+      marginBottom: spacing.md,
+    },
+    retryText: {
+      color: colors.accent,
+      fontFamily: typography.fontFamily,
+      fontWeight: typography.weightBold,
+      fontSize: typography.bodyMd,
     },
   });
 }
+
+export type PlantListStyles = ReturnType<typeof usePlantListStyles>;

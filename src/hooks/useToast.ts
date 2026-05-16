@@ -19,7 +19,6 @@ const AUTO_DISMISS_MS = 3500;
 export function useToast() {
   const [toast, setToast] = useState<ToastState>(INITIAL_STATE);
 
-  // Muestra el toast y lo cierra automáticamente tras AUTO_DISMISS_MS
   const showToast = useCallback((type: ToastType, message: string) => {
     setToast({ visible: true, type, message });
     setTimeout(() => {
@@ -27,7 +26,6 @@ export function useToast() {
     }, AUTO_DISMISS_MS);
   }, []);
 
-  // Cierre manual (botón ✕)
   const hideToast = useCallback(() => {
     setToast((prev) => ({ ...prev, visible: false }));
   }, []);

@@ -1,11 +1,10 @@
-import { BlurView } from "expo-blur";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
   Image,
+  LayoutChangeEvent,
   Text,
   TouchableOpacity,
   View,
@@ -13,21 +12,19 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { User, userService } from "@/api/services/userService";
-import { BottomNavBar, TabConfig } from "@/components/BottomNavBar";
+import { BottomNavBar, NavTab } from "@/components/BottomNavBar";
 import PlantList from "@/screens/UserPlantList/UserPlantList";
 import { useAppTheme } from "@/theme/designSystem";
 import { useProfilesStyles } from "./UserProfileStyles";
-
-// ─── Constantes ───────────────────────────────────────────────────────────────
 
 const CURRENT_USER_ID = "user-1";
 
 const EXPANDED_HEADER = 180;
 const COLLAPSED_HEADER = 72;
 const SCROLL_DISTANCE = EXPANDED_HEADER - COLLAPSED_HEADER;
-const TAB_HEIGHT = 52;
+const TAB_HEIGHT = 48;
 
-type NavTab = "home" | "profile" | "plants";
+type InnerTab = "profile" | "activity";
 
 interface ActivityItem {
   id: number;
@@ -43,36 +40,130 @@ const ACTIVITY_FEED: ActivityItem[] = [
   { id: 2, type: "new_plant", title: "Nueva planta registrada", subtitle: "Pothos Dorado", icon: "🌱" },
   { id: 3, type: "photo", title: "Foto publicada", subtitle: "Suculenta en flor", image: "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?w=100&h=100&fit=crop" },
   { id: 4, type: "watering", title: "Regaste 3 plantas", subtitle: "Ayer", icon: "💧" },
-  { id: 5, type: "photo", title: "Foto publicada", subtitle: "Mi jardin de aromaticas", image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=100&h=100&fit=crop" },
+  { id: 5, type: "photo", title: "Foto publicada", subtitle: "Mi jardin aromaticas", image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=100&h=100&fit=crop" },
   { id: 6, type: "new_plant", title: "Nueva planta registrada", subtitle: "Lavanda francesa", icon: "🌱" },
   { id: 7, type: "watering", title: "Regaste tu Ficus", subtitle: "Hace 3 dias", icon: "💧" },
   { id: 8, type: "photo", title: "Foto publicada", subtitle: "Cactus al atardecer", image: "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=100&h=100&fit=crop" },
 ];
 
-// ─── Componente principal ─────────────────────────────────────────────────────
+const INNER_TABS: { key: InnerTab; label: string }[] = [
+  { key: "profile", label: "Perfil" },
+  { key: "activity", label: "Actividad" },
+];
+
+function InnerTabBar({
+  activeTab,
+  onTabPress,
+}: {
+  activeTab: InnerTab;
+  onTabPress: (tab: InnerTab) => void;
+}) {
+  const { colors, typography } = useAppTheme();
+
+  const tabOffsets = useRef<number[]>([]);
+  const tabWidths = useRef<number[]>([]);
+  const measuredCount = useRef(0);
+  const allMeasured = useRef(false);
+
+  const translateX = useRef(new Animated.Value(0)).current;
+  const activeIndex = INNER_TABS.findIndex((t) => t.key === activeTab);
+
+  const animateToTab = useCallback((index: number) => {
+    if (!allMeasured.current) return;
+    Animated.spring(translateX, {
+      toValue: tabOffsets.current[index] ?? 0,
+      useNativeDriver: true,
+      stiffness: 400,
+      damping: 30,
+    }).start();
+  }, [translateX]);
+
+  useEffect(() => {
+    animateToTab(activeIndex);
+  }, [activeIndex, animateToTab]);
+
+  const handleLayout = (index: number, e: LayoutChangeEvent) => {
+    const { x, width } = e.nativeEvent.layout;
+    tabOffsets.current[index] = x;
+    tabWidths.current[index] = width;
+    measuredCount.current += 1;
+    if (measuredCount.current >= INNER_TABS.length) {
+      allMeasured.current = true;
+      translateX.setValue(tabOffsets.current[activeIndex] ?? 0);
+    }
+  };
+
+  const indicatorWidth = (tabWidths.current[activeIndex] ?? 0) - 16;
+
+  return (
+    <View style={{ flex: 1, flexDirection: "row", position: "relative" }}>
+      <Animated.View
+        style={{
+          position: "absolute",
+          top: 5,
+          bottom: 5,
+          left: 8,
+          width: indicatorWidth,
+          zIndex: 0,
+          transform: [{ translateX }],
+        }}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: colors.primary,
+            borderWidth: 3,
+            borderColor: colors.textPrimary,
+            transform: [{ rotate: "-1.5deg" }],
+          }}
+        />
+      </Animated.View>
+
+      {INNER_TABS.map((tab, index) => {
+        const isActive = tab.key === activeTab;
+        return (
+          <TouchableOpacity
+            key={tab.key}
+            onPress={() => onTabPress(tab.key)}
+            activeOpacity={0.7}
+            onLayout={(e) => handleLayout(index, e)}
+            style={{ flex: 1, alignItems: "center", justifyContent: "center", zIndex: 1 }}
+          >
+            <Text
+              style={{
+                fontFamily: typography.fontFamily,
+                fontSize: typography.bodyMd,
+                fontWeight: isActive ? typography.weightBold : typography.weightMedium,
+                color: colors.textOnSurface,
+              }}
+            >
+              {tab.label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
 
 export default function ProfileScreen() {
+  const theme = useAppTheme();
   const s = useProfilesStyles();
-  const { colors, typography, mode } = useAppTheme();
+  const { colors } = theme;
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const [activeInnerTab, setActiveInnerTab] = useState<"profile" | "activity">("profile");
+  const [activeInnerTab, setActiveInnerTab] = useState<InnerTab>("profile");
   const [activeNavTab, setActiveNavTab] = useState<NavTab>("profile");
   const scrollY = useRef(new Animated.Value(0)).current;
-
-  // ── Carga del usuario ─────────────────────────────────────────────────────
 
   const fetchUser = useCallback(async () => {
     try {
       const data = await userService.getById(CURRENT_USER_ID);
-      console.log("Usuario cargado:", JSON.stringify(data)); // ← agregá esto
       setUser(data);
     } catch (e) {
-      
       console.error("Error cargando usuario:", e);
     } finally {
       setLoading(false);
@@ -83,61 +174,42 @@ export default function ProfileScreen() {
     fetchUser();
   }, [fetchUser]);
 
-  // ── Animaciones ───────────────────────────────────────────────────────────
+  const headerHeight = scrollY.interpolate({
+    inputRange: [0, SCROLL_DISTANCE],
+    outputRange: [EXPANDED_HEADER, COLLAPSED_HEADER],
+    extrapolate: "clamp",
+  });
+  const avatarSize = scrollY.interpolate({
+    inputRange: [0, SCROLL_DISTANCE],
+    outputRange: [72, 38],
+    extrapolate: "clamp",
+  });
+  const avatarTop = scrollY.interpolate({
+    inputRange: [0, SCROLL_DISTANCE],
+    outputRange: [insets.top + 40, insets.top + 16],
+    extrapolate: "clamp",
+  });
+  const expandedNameOpacity = scrollY.interpolate({
+    inputRange: [0, SCROLL_DISTANCE * 0.5],
+    outputRange: [1, 0],
+    extrapolate: "clamp",
+  });
+  const compactNameOpacity = scrollY.interpolate({
+    inputRange: [SCROLL_DISTANCE * 0.5, SCROLL_DISTANCE],
+    outputRange: [0, 1],
+    extrapolate: "clamp",
+  });
 
-  const headerHeight = scrollY.interpolate({ inputRange: [0, SCROLL_DISTANCE], outputRange: [EXPANDED_HEADER, COLLAPSED_HEADER], extrapolate: "clamp" });
-  const avatarSize = scrollY.interpolate({ inputRange: [0, SCROLL_DISTANCE], outputRange: [80, 40], extrapolate: "clamp" });
-  const avatarTop = scrollY.interpolate({ inputRange: [0, SCROLL_DISTANCE], outputRange: [insets.top + 36, insets.top + 14], extrapolate: "clamp" });
-  const nameInfoLeft = scrollY.interpolate({ inputRange: [0, SCROLL_DISTANCE], outputRange: [108, 60], extrapolate: "clamp" });
-  const expandedNameOpacity = scrollY.interpolate({ inputRange: [0, SCROLL_DISTANCE * 0.5], outputRange: [1, 0], extrapolate: "clamp" });
-  const compactNameOpacity = scrollY.interpolate({ inputRange: [SCROLL_DISTANCE * 0.5, SCROLL_DISTANCE], outputRange: [0, 1], extrapolate: "clamp" });
-  const gradientOpacity = scrollY.interpolate({ inputRange: [0, SCROLL_DISTANCE], outputRange: [1, 0.6], extrapolate: "clamp" });
-
-  const contentTop = EXPANDED_HEADER + 8 + TAB_HEIGHT + 8;
-
-  const NAV_TABS: TabConfig<NavTab>[] = [
-    {
-      key: "home",
-      label: "Inicio",
-      icon: "🏠",
-      tabActiveStyle: { backgroundColor: colors.secondary + "25" },
-      labelStyle: { color: colors.textSecondary, fontFamily: typography.fontFamily, fontSize: typography.caption },
-      labelActiveStyle: { color: colors.secondary, fontWeight: typography.weightBold },
-    },
-    {
-      key: "profile",
-      label: "Mi Perfil",
-      icon: "👤",
-      tabActiveStyle: { backgroundColor: colors.primary, shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.45, shadowRadius: 10, elevation: 8 },
-      labelStyle: { color: colors.textSecondary, fontFamily: typography.fontFamily, fontSize: typography.caption },
-      labelActiveStyle: { color: colors.textOnPrimary, fontWeight: typography.weightBold },
-    },
-    {
-      key: "plants",
-      label: "Mis Plantas",
-      icon: "🌿",
-      tabActiveStyle: { backgroundColor: colors.primary + "25" },
-      labelStyle: { color: colors.textSecondary, fontFamily: typography.fontFamily, fontSize: typography.caption },
-      labelActiveStyle: { color: colors.primary, fontWeight: typography.weightBold },
-    },
-  ];
-
-  const gradientColors =
-    mode === "dark"
-      ? ([colors.primary + "FF", colors.background + "00"] as const)
-      : (["#9333EA", colors.background + "00"] as const);
-
-  // ── Loading state ─────────────────────────────────────────────────────────
+  const contentTop = EXPANDED_HEADER + TAB_HEIGHT + 16;
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
+      <View style={s.centered}>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
-  // Fallback si la API falla
   const displayUser = user ?? {
     nombre: "—",
     apodo: "—",
@@ -151,26 +223,18 @@ export default function ProfileScreen() {
     categoriasPlantas: [],
   };
 
-  // ── Render ────────────────────────────────────────────────────────────────
-
   return (
     <View style={s.root}>
 
-      <Animated.View
-        pointerEvents="none"
-        style={{ position: "absolute", top: 0, left: 0, right: 0, height: EXPANDED_HEADER + 80, opacity: gradientOpacity, zIndex: 0 }}
-      >
-        <LinearGradient colors={gradientColors} style={{ flex: 1 }} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} />
-      </Animated.View>
-
       <Animated.View style={[s.headerAnimated, { height: headerHeight }]}>
-        <BlurView intensity={40} tint={mode === "dark" ? "dark" : "light"} style={s.headerBlur} />
+        <View style={s.headerAccentBar} />
 
         <Animated.View style={[s.headerCompactTitle, { opacity: compactNameOpacity }]}>
           <Text style={s.name}>{displayUser.nombre}</Text>
         </Animated.View>
 
         <Animated.View style={[s.headerAvatarWrapper, { top: avatarTop, width: avatarSize, height: avatarSize }]}>
+          <View style={s.avatarShadow} />
           <Animated.Image
             source={{ uri: displayUser.image ?? "https://picsum.photos/seed/user/200" }}
             style={[s.headerAvatar, { width: avatarSize, height: avatarSize }]}
@@ -180,7 +244,7 @@ export default function ProfileScreen() {
           </View>
         </Animated.View>
 
-        <Animated.View style={[s.headerExpandedInfo, { left: nameInfoLeft, opacity: expandedNameOpacity }]}>
+        <Animated.View style={[s.headerExpandedInfo, { opacity: expandedNameOpacity, left: 108, bottom: 16 }]}>
           <Text style={s.name}>{displayUser.nombre}</Text>
           <Text style={s.nickname}>@{displayUser.apodo}</Text>
         </Animated.View>
@@ -188,23 +252,11 @@ export default function ProfileScreen() {
 
       {activeNavTab === "profile" && (
         <Animated.View style={[s.tabBarAnimated, { top: headerHeight, height: TAB_HEIGHT }]}>
-          <BlurView intensity={50} tint={mode === "dark" ? "dark" : "light"} style={s.tabBarBlur} />
-          <View style={s.tabBarInner}>
-            {(["profile", "activity"] as const).map((tab) => {
-              const isActive = activeInnerTab === tab;
-              return (
-                <TouchableOpacity key={tab} onPress={() => setActiveInnerTab(tab)} style={isActive ? s.tabButtonActive : s.tabButton}>
-                  <Text style={isActive ? s.tabLabelActive : s.tabLabel}>
-                    {tab === "profile" ? "Perfil" : "Actividad"}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <InnerTabBar activeTab={activeInnerTab} onTabPress={setActiveInnerTab} />
         </Animated.View>
       )}
 
-      {activeNavTab === "plants" ? (
+      {activeNavTab === "collection" ? (
         <View style={{ flex: 1, marginTop: EXPANDED_HEADER }}>
           <PlantList />
         </View>
@@ -212,23 +264,37 @@ export default function ProfileScreen() {
         <Animated.ScrollView
           contentContainerStyle={[s.content, { paddingTop: contentTop }]}
           scrollEventThrottle={16}
-          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+            { useNativeDriver: false }
+          )}
           showsVerticalScrollIndicator={false}
         >
           {activeInnerTab === "profile" ? (
-            <ProfileTab s={s} user={displayUser} onEditPress={() => router.push("/editProfileRoute")} />
+            <ProfileTab
+              s={s}
+              user={displayUser}
+              onEditPress={() => router.push("/editProfileRoute")}
+            />
           ) : (
             <ActivityTab s={s} />
           )}
         </Animated.ScrollView>
       )}
 
-      <BottomNavBar<NavTab> activeTab={activeNavTab} onTabPress={setActiveNavTab} tabs={NAV_TABS} />
+      <BottomNavBar
+        activeTab={activeNavTab}
+        onTabPress={(tab) => {
+          if (tab === "identify") {
+            router.push("/identify");
+            return;
+          }
+          setActiveNavTab(tab);
+        }}
+      />
     </View>
   );
 }
-
-// ─── Sub-componentes ──────────────────────────────────────────────────────────
 
 function ProfileTab({
   s,
@@ -243,56 +309,96 @@ function ProfileTab({
     <>
       <View style={s.statsRow}>
         <View style={s.statCard}>
-          <Text style={s.statNumber}>{user.categoriasPlantas?.length ?? 0}</Text>
-          <Text style={s.statLabel}>Plantas</Text>
+          <View style={s.statCardShadow} />
+          <View style={s.statCardInner}>
+            <Text style={s.statNumber}>{user.categoriasPlantas?.length ?? 0}</Text>
+            <Text style={s.statLabel}>Plantas</Text>
+          </View>
         </View>
-        <TouchableOpacity style={s.touchableStatCard}>
-          <Text style={s.statNumberOnPrimary}>{user.cantidadAmigos ?? 0}</Text>
-          <Text style={s.touchableStatLabel}>Amigos</Text>
+
+        <TouchableOpacity style={s.touchableStatCard} activeOpacity={0.8}>
+          <View style={s.statCardShadow} />
+          <View style={s.touchableStatCardInner}>
+            <Text style={s.statNumberOnPrimary}>{user.cantidadAmigos ?? 0}</Text>
+            <Text style={s.touchableStatLabel}>Amigos</Text>
+          </View>
         </TouchableOpacity>
+
         <View style={s.statCard}>
-          <Text style={s.statNumber}>{user.racha ?? 0}🔥</Text>
-          <Text style={s.statLabel}>Racha</Text>
+          <View style={s.statCardShadow} />
+          <View style={s.statCardInner}>
+            <Text style={s.statNumber}>{user.racha ?? 0}🔥</Text>
+            <Text style={s.statLabel}>Racha</Text>
+          </View>
         </View>
       </View>
 
-      <TouchableOpacity style={s.editProfileButton} onPress={onEditPress}>
-        <Text style={s.editProfileButtonText}>✏️ Editar perfil</Text>
+      <TouchableOpacity style={s.editProfileButton} onPress={onEditPress} activeOpacity={0.8}>
+        <View style={s.editProfileButtonShadow} />
+        <View style={s.editProfileButtonInner}>
+          <Text style={s.editProfileButtonText}>✏️  Editar perfil</Text>
+        </View>
       </TouchableOpacity>
 
       <View style={s.badgesRow}>
-        <View style={s.badgeSecondary}><Text style={s.badgeTextOnSecondary}>🌱 Activa</Text></View>
-        <View style={s.badgeFilled}><Text style={s.badgeText}>🔓 {user.privacidad ?? "Público"}</Text></View>
-        <View style={s.badgeOutline}><Text style={s.badgeTextOutline}>🎂 {user.cumpleanos ?? "—"}</Text></View>
-      </View>
-
-      <View style={s.card}>
-        <Text style={s.cardTitle}>Bio</Text>
-        <Text style={s.cardText}>{user.descripcion ?? "—"}</Text>
-      </View>
-
-      <View style={[s.infoRow, s.infoRowAccentLeft]}>
-        <View style={s.infoRowIconWrapSecondary}><Text style={s.infoRowEmoji}>🌿</Text></View>
-        <View style={s.infoRowText}>
-          <Text style={s.cardText}>Planta favorita</Text>
-          <Text style={s.cardTitle}>{user.plantaFavorita ?? "—"}</Text>
+        <View style={[s.badge, s.badgeSecondary]}>
+          <Text style={s.badgeTextOnSecondary}>🌱 Activa</Text>
         </View>
-      </View>
-
-      <View style={[s.infoRow, s.infoRowAccentSpecial]}>
-        <View style={s.infoRowIconWrapSpecial}><Text style={s.infoRowEmoji}>🎂</Text></View>
-        <View style={s.infoRowText}>
-          <Text style={s.cardText}>Cumpleaños</Text>
-          <Text style={s.cardTitle}>{user.cumpleanos ?? "—"}</Text>
+        <View style={[s.badge, s.badgeFilled]}>
+          <Text style={s.badgeText}>🔓 {user.privacidad ?? "Público"}</Text>
+        </View>
+        <View style={[s.badge, s.badgeOutline]}>
+          <Text style={s.badgeTextOutline}>🎂 {user.cumpleanos ?? "—"}</Text>
         </View>
       </View>
 
       <View style={s.card}>
-        <Text style={s.cardTitle}>Categorías</Text>
-        <View style={s.tagsWrap}>
-          {(user.categoriasPlantas ?? []).map((cat) => (
-            <View key={cat} style={s.tag}><Text style={s.tagText}>{cat}</Text></View>
-          ))}
+        <View style={s.cardShadow} />
+        <View style={s.cardInner}>
+          <Text style={s.cardTitle}>Bio</Text>
+          <View style={s.cardDivider} />
+          <Text style={s.cardText}>{user.descripcion ?? "—"}</Text>
+        </View>
+      </View>
+
+      <View style={s.infoRow}>
+        <View style={s.infoRowShadow} />
+        <View style={s.infoRowInner}>
+          <View style={[s.infoRowIconWrap, s.infoRowIconWrapSecondary]}>
+            <Text style={s.infoRowEmoji}>🌿</Text>
+          </View>
+          <View style={s.infoRowText}>
+            <Text style={s.cardText}>Planta favorita</Text>
+            <Text style={s.cardTitle}>{user.plantaFavorita ?? "—"}</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={s.infoRow}>
+        <View style={s.infoRowShadow} />
+        <View style={s.infoRowInner}>
+          <View style={[s.infoRowIconWrap, s.infoRowIconWrapSpecial]}>
+            <Text style={s.infoRowEmoji}>🎂</Text>
+          </View>
+          <View style={s.infoRowText}>
+            <Text style={s.cardText}>Cumpleaños</Text>
+            <Text style={s.cardTitle}>{user.cumpleanos ?? "—"}</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={s.card}>
+        <View style={s.cardShadow} />
+        <View style={s.cardInner}>
+          <Text style={s.cardTitle}>Categorías</Text>
+          <View style={s.cardDivider} />
+          <View style={s.tagsWrap}>
+            {(user.categoriasPlantas ?? []).map((cat) => (
+              <View key={cat} style={s.tag}>
+                <Text style={s.tagText}>{cat}</Text>
+              </View>
+            ))}
+          </View>
         </View>
       </View>
     </>
@@ -304,18 +410,28 @@ function ActivityTab({ s }: { s: ReturnType<typeof useProfilesStyles> }) {
     <>
       {ACTIVITY_FEED.map((item) => (
         <View key={item.id} style={s.activityItem}>
-          {item.image ? (
-            <Image source={{ uri: item.image }} style={s.activityThumb} />
-          ) : (
-            <View style={item.type === "watering" ? s.activityIconWrapWatering : s.activityIconWrapPlant}>
-              <Text style={s.activityEmoji}>{item.icon}</Text>
+          <View style={s.activityItemShadow} />
+          <View style={s.activityItemInner}>
+            {item.image ? (
+              <Image source={{ uri: item.image }} style={s.activityThumb} />
+            ) : (
+              <View style={[
+                s.activityIconWrap,
+                item.type === "watering" ? s.activityIconWrapWatering : s.activityIconWrapPlant,
+              ]}>
+                <Text style={s.activityEmoji}>{item.icon}</Text>
+              </View>
+            )}
+            <View style={s.activityTextWrap}>
+              <Text numberOfLines={1} style={s.activityTitle}>{item.title}</Text>
+              <Text numberOfLines={1} style={s.activitySubtitle}>{item.subtitle}</Text>
             </View>
-          )}
-          <View style={s.activityTextWrap}>
-            <Text numberOfLines={1} style={s.activityTitle}>{item.title}</Text>
-            <Text numberOfLines={1} style={s.activitySubtitle}>{item.subtitle}</Text>
+            <View style={[
+              s.activityDot,
+              item.type === "watering" ? s.activityDotWatering :
+                item.type === "new_plant" ? s.activityDotPlant : s.activityDotPhoto,
+            ]} />
           </View>
-          <View style={item.type === "watering" ? s.activityDotWatering : item.type === "new_plant" ? s.activityDotPlant : s.activityDotPhoto} />
         </View>
       ))}
     </>

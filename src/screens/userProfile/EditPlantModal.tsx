@@ -17,8 +17,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InputText } from "@/components/InputText";
 import { Toast } from "@/components/Toast";
 import { useToast } from "@/hooks/useToast";
-import { useAppTheme } from "@/theme/designSystem";
 import { EditPlantFormValues, editPlantSchema } from "@/schemas/editPlantSchema";
+import { useAppTheme } from "@/theme/designSystem";
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -70,17 +70,25 @@ export function EditPlantModal({ visible, plant, onClose, onSave }: EditPlantMod
 
   const onSubmit = async (values: EditPlantFormValues) => {
     if (!plant) return;
+
+    // 1. Informar al usuario que la sincronización está en proceso.
+    //    El optimistic update ya ocurrió en PlantList antes de llegar aquí,
+    //    así que los cambios ya son visibles en la UI.
+    showToast("success", "Sincronizando cambios...");
+
     try {
       await onSave(plant.id, values);
-      showToast("success", "Planta actualizada correctamente.");
+
+      // 2. Confirmación: los datos llegaron al servidor correctamente.
+      showToast("success", "Cambios guardados y sincronizados.");
       setTimeout(() => onClose(), 1200);
     } catch {
-      showToast("error", "Error al guardar los cambios.");
+      // 3. El servidor falló — PlantList revertirá el optimistic update.
+      showToast("error", "Sin conexión. Los cambios se sincronizarán cuando vuelva la red.");
     }
   };
 
   // ── Se llama cuando el form falla la validación de Zod ───────────────────
-  // Toma el mensaje del primer campo con error y lo muestra en el toast.
 
   const onInvalid = (formErrors: FieldErrors<EditPlantFormValues>) => {
     const firstError = Object.values(formErrors)[0];
@@ -209,7 +217,6 @@ export function EditPlantModal({ visible, plant, onClose, onSave }: EditPlantMod
                       )} />
                   </View>
 
-                  {/* onInvalid se pasa como segundo argumento — se dispara cuando Zod rechaza el form */}
                   <TouchableOpacity
                     style={[s.saveBtn, isSubmitting && s.saveBtnDisabled]}
                     onPress={handleSubmit(onSubmit, onInvalid)}
@@ -217,7 +224,7 @@ export function EditPlantModal({ visible, plant, onClose, onSave }: EditPlantMod
                     activeOpacity={0.8}
                   >
                     <Text style={s.saveBtnText}>
-                      {isSubmitting ? "Guardando..." : "Guardar cambios"}
+                      {isSubmitting ? "Sincronizando..." : "Guardar cambios"}
                     </Text>
                   </TouchableOpacity>
                 </ScrollView>

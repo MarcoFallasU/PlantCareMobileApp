@@ -1,68 +1,46 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Feather } from "@expo/vector-icons";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
-  Modal,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from "react-native";
 
 import { Plant, plantService } from "@/api/services/plantService";
+import { CollectionStats } from "@/components/CollectionStats";
+import { PlantCard } from "@/components/PlantCard";
 import { EditPlantFormValues } from "@/schemas/editPlantSchema";
 import { EditPlantModal, PlantData } from "@/screens/userProfile/EditPlantModal";
 import { useAppTheme } from "@/theme/designSystem";
 import { usePlantListStyles } from "./UserPlantListStyles";
 
-// ─── Constantes ───────────────────────────────────────────────────────────────
-
 const CURRENT_USER_ID = "user-1";
 
-const HEALTH_LABELS: Record<string, string> = {
-  great: "✓ Saludable",
-  okay: "~ Estable",
-  "needs-attention": "! Necesita atención",
-};
-
-// ─── Tipos ────────────────────────────────────────────────────────────────────
-
-interface MenuPosition {
-  top: number;
-  right: number;
-}
-
-// ─── Componente principal ─────────────────────────────────────────────────────
-
 export default function PlantList() {
-  const styles = usePlantListStyles();
-  const { colors, typography, spacing, radius, mode } = useAppTheme();
-  const isDark = mode === "dark";
+  const theme = useAppTheme();
+  const styles = usePlantListStyles(theme);
+  const { colors } = theme;
 
   const [plants, setPlants] = useState<Plant[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("Todas");
 
-  // Dropdown como Modal
-  const [menuPlant, setMenuPlant] = useState<Plant | null>(null);
-  const [menuPosition, setMenuPosition] = useState<MenuPosition>({ top: 0, right: 0 });
-
-  // Modal de edición
   const [editingPlant, setEditingPlant] = useState<PlantData | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
-
-  // ── Carga de datos ────────────────────────────────────────────────────────
 
   const fetchPlants = useCallback(async () => {
     try {
       setError(null);
       const data = await plantService.getByUser(CURRENT_USER_ID);
       setPlants(data);
-    } catch (e) {
+    } catch {
       setError("No se pudieron cargar las plantas. Verificá tu conexión.");
     } finally {
       setLoading(false);
@@ -74,28 +52,35 @@ export default function PlantList() {
     fetchPlants();
   }, [fetchPlants]);
 
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(plants.map((p) => p.category).filter(Boolean)));
+    return ["Todas", ...unique] as string[];
+  }, [plants]);
+
+  const filteredPlants = useMemo(() => {
+    return plants.filter((plant) => {
+      const q = searchQuery.toLowerCase();
+      const matchesSearch =
+        plant.name.toLowerCase().includes(q) ||
+        (plant.species ?? "").toLowerCase().includes(q);
+      const matchesCategory =
+        selectedCategory === "Todas" || plant.category === selectedCategory;
+      return matchesSearch && matchesCategory;
+    });
+  }, [plants, searchQuery, selectedCategory]);
+
+  const stats = useMemo(() => ({
+    total: plants.length,
+    categories: new Set(plants.map((p) => p.category).filter(Boolean)).size,
+    healthy: plants.filter((p) => p.health === "great").length,
+  }), [plants]);
+
   const handleRefresh = () => {
     setRefreshing(true);
     fetchPlants();
   };
 
-  // ── Handlers ──────────────────────────────────────────────────────────────
-
-  const handleMenuToggle = (plant: Plant, ref: View | null) => {
-    if (!ref) return;
-    ref.measure((_x, _y, width, height, pageX, pageY) => {
-      setMenuPosition({
-        top: pageY + height + 4,
-        right: window.innerWidth - pageX - width,
-      });
-      setMenuPlant(plant);
-    });
-  };
-
-  const handleCloseMenu = () => setMenuPlant(null);
-
   const handleEdit = (plant: Plant) => {
-    handleCloseMenu();
     setEditingPlant({
       id: plant.id,
       name: plant.name,
@@ -107,7 +92,6 @@ export default function PlantList() {
   };
 
   const handleDelete = async (plant: Plant) => {
-    handleCloseMenu();
     setPlants((prev) => prev.filter((p) => p.id !== plant.id));
     try {
       await plantService.delete(plant.id);
@@ -117,91 +101,48 @@ export default function PlantList() {
   };
 
   const handleSave = async (id: string, values: EditPlantFormValues) => {
-    await plantService.update(id, {
-      name: values.name,
-      species: values.species,
-      category: values.category,
-      wateringDays: Number(values.wateringDays),
-    });
+    // Guardar snapshot del estado anterior por si hay que revertir.
+    const previous = plants.find((p) => p.id === id);
+
+    // Optimistic update: la lista se actualiza de inmediato, sin esperar al servidor.
+    // El usuario ve el cambio al instante y el modal muestra "Sincronizando...".
     setPlants((prev) =>
-      prev.map((p) =>
-        p.id === id
+      prev.map((pl) =>
+        pl.id === id
           ? {
-              ...p,
+              ...pl,
               name: values.name,
               species: values.species,
               category: values.category,
               wateringDays: Number(values.wateringDays),
             }
-          : p
+          : pl
       )
     );
+
+    try {
+      await plantService.update(id, {
+        name: values.name,
+        species: values.species,
+        category: values.category,
+        wateringDays: Number(values.wateringDays),
+      });
+      // Éxito: no es necesario hacer nada, el estado local ya está correcto.
+    } catch (err) {
+      // Revertir el optimistic update si el servidor falló.
+      if (previous) {
+        setPlants((prev) =>
+          prev.map((pl) => (pl.id === id ? previous : pl))
+        );
+      }
+      // Re-lanzar para que el modal pueda mostrar el toast de error.
+      throw err;
+    }
   };
-
-  // ── Estilos ───────────────────────────────────────────────────────────────
-
-  const d = StyleSheet.create({
-    menuTrigger: {
-      width: 32,
-      height: 32,
-      borderRadius: radius.full,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: isDark ? colors.primary + "18" : colors.primary + "10",
-    },
-    menuTriggerText: {
-      fontSize: 16,
-      color: colors.textSecondary,
-      fontWeight: typography.weightBold,
-      letterSpacing: 1,
-    },
-    menuOverlay: {
-      flex: 1,
-      backgroundColor: "transparent",
-    },
-    dropdown: {
-      position: "absolute",
-      backgroundColor: isDark ? colors.surface : "#FFFFFF",
-      borderRadius: radius.lg,
-      borderWidth: 1,
-      borderColor: isDark ? colors.primary + "50" : colors.primary + "25",
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: isDark ? 0.6 : 0.25,
-      shadowRadius: 16,
-      elevation: 20,
-      minWidth: 140,
-      overflow: "hidden",
-    },
-    dropdownItem: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.sm,
-      paddingVertical: spacing.md,
-      paddingHorizontal: spacing.md,
-    },
-    dropdownItemDelete: {
-      borderTopWidth: 0.5,
-      borderTopColor: isDark ? colors.primary + "20" : colors.primary + "12",
-    },
-    dropdownIcon: { fontSize: 14 },
-    dropdownText: {
-      fontFamily: typography.fontFamily,
-      fontSize: typography.bodyMd,
-      fontWeight: typography.weightMedium,
-      color: colors.textPrimary,
-    },
-    dropdownTextDelete: { color: colors.error },
-    centered: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32 },
-    errorText: { color: colors.error, textAlign: "center", marginBottom: 12 },
-    retryText: { color: colors.primary, fontWeight: typography.weightBold },
-  });
-
-  // ── Loading / Error ───────────────────────────────────────────────────────
 
   if (loading) {
     return (
-      <View style={d.centered}>
+      <View style={styles.centered}>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
@@ -209,16 +150,14 @@ export default function PlantList() {
 
   if (error) {
     return (
-      <View style={d.centered}>
-        <Text style={d.errorText}>{error}</Text>
+      <View style={styles.centered}>
+        <Text style={styles.errorText}>{error}</Text>
         <TouchableOpacity onPress={fetchPlants}>
-          <Text style={d.retryText}>Reintentar</Text>
+          <Text style={styles.retryText}>Reintentar</Text>
         </TouchableOpacity>
       </View>
     );
   }
-
-  // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <>
@@ -233,59 +172,92 @@ export default function PlantList() {
           />
         }
       >
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>Mis Plantas</Text>
-          <Text style={styles.headerSubtitle}>
-            {plants.length} plantas registradas
-          </Text>
+        <View style={styles.searchWrapper}>
+          <Feather name="search" size={16} color={colors.textSecondary} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Buscar plantas..."
+            placeholderTextColor={colors.textSecondary}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity
+              onPress={() => setSearchQuery("")}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Feather name="x" size={16} color={colors.textSecondary} />
+            </TouchableOpacity>
+          )}
         </View>
 
-        {plants.map((plant) => (
-          <PlantCard
-            key={plant.id}
-            plant={plant}
-            styles={styles}
-            d={d}
-            onMenuToggle={handleMenuToggle}
-          />
-        ))}
+        <View style={styles.filterRow}>
+          <Feather name="filter" size={14} color={colors.textSecondary} />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.filterScroll}
+            contentContainerStyle={styles.filterScrollContent}
+          >
+            {categories.map((cat) => (
+              <TouchableOpacity
+                key={cat}
+                style={[
+                  styles.filterChip,
+                  selectedCategory === cat && styles.filterChipActive,
+                ]}
+                onPress={() => setSelectedCategory(cat)}
+                activeOpacity={0.7}
+              >
+                <Text
+                  style={[
+                    styles.filterChipText,
+                    selectedCategory === cat && styles.filterChipTextActive,
+                  ]}
+                >
+                  {cat}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        {filteredPlants.length > 0 ? (
+          <View style={styles.grid}>
+            {filteredPlants.map((plant, index) => (
+              <PlantCard
+                key={plant.id}
+                plant={plant}
+                index={index}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+            ))}
+          </View>
+        ) : (
+          <View style={styles.emptyWrapper}>
+            <View style={styles.emptyShadow} />
+            <View style={styles.emptyCard}>
+              <View style={styles.emptyIconBox}>
+                <Feather name="search" size={24} color={colors.textSecondary} />
+              </View>
+              <Text style={styles.emptyTitle}>Sin resultados</Text>
+              <Text style={styles.emptySubtitle}>
+                Probá con otro nombre o categoría
+              </Text>
+            </View>
+          </View>
+        )}
+
+        <CollectionStats
+          stats={[
+            { value: stats.total,      label: "Total plantas", color: colors.primary        },
+            { value: stats.categories, label: "Categorías",    color: colors.secondary      },
+            { value: stats.healthy,    label: "Saludables",    color: colors.accent         },
+          ]}
+        />
       </ScrollView>
 
-      {/* Dropdown como Modal — siempre por encima de todo */}
-      <Modal
-        visible={!!menuPlant}
-        transparent
-        animationType="fade"
-        onRequestClose={handleCloseMenu}
-      >
-        <TouchableWithoutFeedback onPress={handleCloseMenu}>
-          <View style={d.menuOverlay}>
-            {menuPlant && (
-              <View style={[d.dropdown, { top: menuPosition.top, right: menuPosition.right }]}>
-                <TouchableOpacity
-                  style={d.dropdownItem}
-                  onPress={() => handleEdit(menuPlant)}
-                  activeOpacity={0.7}
-                >
-                  <Text style={d.dropdownIcon}>✏️</Text>
-                  <Text style={d.dropdownText}>Editar</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[d.dropdownItem, d.dropdownItemDelete]}
-                  onPress={() => handleDelete(menuPlant)}
-                  activeOpacity={0.7}
-                >
-                  <Text style={d.dropdownIcon}>🗑️</Text>
-                  <Text style={[d.dropdownText, d.dropdownTextDelete]}>Eliminar</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
-
-      {/* Modal de edición */}
       <EditPlantModal
         visible={modalVisible}
         plant={editingPlant}
@@ -293,70 +265,5 @@ export default function PlantList() {
         onSave={handleSave}
       />
     </>
-  );
-}
-
-// ─── PlantCard — separado para tener un ref por tarjeta ──────────────────────
-
-function PlantCard({
-  plant,
-  styles,
-  d,
-  onMenuToggle,
-}: {
-  plant: Plant;
-  styles: ReturnType<typeof usePlantListStyles>;
-  d: any;
-  onMenuToggle: (plant: Plant, ref: View | null) => void;
-}) {
-  const triggerRef = useRef<View>(null);
-
-  return (
-    <View style={styles.card}>
-      <Image
-        source={{ uri: plant.image ?? "https://picsum.photos/seed/plant/200" }}
-        style={styles.plantImage}
-      />
-
-      <View style={styles.cardBody}>
-        <View style={styles.cardTop}>
-          <Text style={styles.plantName}>{plant.name}</Text>
-
-          <TouchableOpacity
-            ref={triggerRef}
-            style={d.menuTrigger}
-            onPress={() => onMenuToggle(plant, triggerRef.current)}
-            activeOpacity={0.7}
-          >
-            <Text style={d.menuTriggerText}>•••</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={[styles.healthBadge, styles[`health_${plant.health ?? "okay"}`]]}>
-          <Text style={styles.healthText}>
-            {HEALTH_LABELS[plant.health ?? "okay"]}
-          </Text>
-        </View>
-
-        <Text style={styles.plantSpecies}>{plant.species}</Text>
-
-        <View style={styles.cardMeta}>
-          <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Categoría</Text>
-            <Text style={styles.metaValue}>{plant.category}</Text>
-          </View>
-          <View style={styles.metaDivider} />
-          <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Riego cada</Text>
-            <Text style={styles.metaValue}>{plant.wateringDays} días</Text>
-          </View>
-          <View style={styles.metaDivider} />
-          <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Último riego</Text>
-            <Text style={styles.metaValue}>{plant.lastWatered ?? "—"}</Text>
-          </View>
-        </View>
-      </View>
-    </View>
   );
 }
