@@ -12,8 +12,6 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { User, userService } from "@/api/services/userService";
-import { BottomNavBar, NavTab } from "@/components/BottomNavBar";
-import PlantList from "@/screens/UserPlantList/UserPlantList";
 import { useAppTheme } from "@/theme/designSystem";
 import { useProfilesStyles } from "./UserProfileStyles";
 
@@ -36,18 +34,18 @@ interface ActivityItem {
 }
 
 const ACTIVITY_FEED: ActivityItem[] = [
-  { id: 1, type: "watering", title: "Regaste tu Monstera", subtitle: "Hace 2 horas", icon: "💧" },
-  { id: 2, type: "new_plant", title: "Nueva planta registrada", subtitle: "Pothos Dorado", icon: "🌱" },
-  { id: 3, type: "photo", title: "Foto publicada", subtitle: "Suculenta en flor", image: "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?w=100&h=100&fit=crop" },
-  { id: 4, type: "watering", title: "Regaste 3 plantas", subtitle: "Ayer", icon: "💧" },
-  { id: 5, type: "photo", title: "Foto publicada", subtitle: "Mi jardin aromaticas", image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=100&h=100&fit=crop" },
-  { id: 6, type: "new_plant", title: "Nueva planta registrada", subtitle: "Lavanda francesa", icon: "🌱" },
-  { id: 7, type: "watering", title: "Regaste tu Ficus", subtitle: "Hace 3 dias", icon: "💧" },
-  { id: 8, type: "photo", title: "Foto publicada", subtitle: "Cactus al atardecer", image: "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=100&h=100&fit=crop" },
+  { id: 1, type: "watering",   title: "Regaste tu Monstera",        subtitle: "Hace 2 horas",  icon: "💧" },
+  { id: 2, type: "new_plant",  title: "Nueva planta registrada",    subtitle: "Pothos Dorado", icon: "🌱" },
+  { id: 3, type: "photo",      title: "Foto publicada",             subtitle: "Suculenta en flor", image: "https://images.unsplash.com/photo-1509423350716-97f9360b4e09?w=100&h=100&fit=crop" },
+  { id: 4, type: "watering",   title: "Regaste 3 plantas",          subtitle: "Ayer",          icon: "💧" },
+  { id: 5, type: "photo",      title: "Foto publicada",             subtitle: "Mi jardin aromaticas", image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=100&h=100&fit=crop" },
+  { id: 6, type: "new_plant",  title: "Nueva planta registrada",    subtitle: "Lavanda francesa", icon: "🌱" },
+  { id: 7, type: "watering",   title: "Regaste tu Ficus",           subtitle: "Hace 3 dias",   icon: "💧" },
+  { id: 8, type: "photo",      title: "Foto publicada",             subtitle: "Cactus al atardecer", image: "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=100&h=100&fit=crop" },
 ];
 
 const INNER_TABS: { key: InnerTab; label: string }[] = [
-  { key: "profile", label: "Perfil" },
+  { key: "profile",  label: "Perfil"    },
   { key: "activity", label: "Actividad" },
 ];
 
@@ -61,11 +59,11 @@ function InnerTabBar({
   const { colors, typography } = useAppTheme();
 
   const tabOffsets = useRef<number[]>([]);
-  const tabWidths = useRef<number[]>([]);
+  const tabWidths  = useRef<number[]>([]);
   const measuredCount = useRef(0);
-  const allMeasured = useRef(false);
+  const allMeasured   = useRef(false);
 
-  const translateX = useRef(new Animated.Value(0)).current;
+  const translateX  = useRef(new Animated.Value(0)).current;
   const activeIndex = INNER_TABS.findIndex((t) => t.key === activeTab);
 
   const animateToTab = useCallback((index: number) => {
@@ -85,7 +83,7 @@ function InnerTabBar({
   const handleLayout = (index: number, e: LayoutChangeEvent) => {
     const { x, width } = e.nativeEvent.layout;
     tabOffsets.current[index] = x;
-    tabWidths.current[index] = width;
+    tabWidths.current[index]  = width;
     measuredCount.current += 1;
     if (measuredCount.current >= INNER_TABS.length) {
       allMeasured.current = true;
@@ -100,9 +98,7 @@ function InnerTabBar({
       <Animated.View
         style={{
           position: "absolute",
-          top: 5,
-          bottom: 5,
-          left: 8,
+          top: 5, bottom: 5, left: 8,
           width: indicatorWidth,
           zIndex: 0,
           transform: [{ translateX }],
@@ -131,10 +127,10 @@ function InnerTabBar({
           >
             <Text
               style={{
-                fontFamily: typography.fontFamily,
-                fontSize: typography.bodyMd,
-                fontWeight: isActive ? typography.weightBold : typography.weightMedium,
-                color: colors.textOnSurface,
+                fontFamily:  typography.fontFamily,
+                fontSize:    typography.bodyMd,
+                fontWeight:  isActive ? typography.weightBold : typography.weightMedium,
+                color:       colors.textOnSurface,
               }}
             >
               {tab.label}
@@ -147,16 +143,15 @@ function InnerTabBar({
 }
 
 export default function ProfileScreen() {
-  const theme = useAppTheme();
-  const s = useProfilesStyles();
+  const theme  = useAppTheme();
+  const s      = useProfilesStyles();
   const { colors } = theme;
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [activeInnerTab, setActiveInnerTab] = useState<InnerTab>("profile");
-  const [activeNavTab, setActiveNavTab] = useState<NavTab>("profile");
+  const [user,            setUser]           = useState<User | null>(null);
+  const [loading,         setLoading]        = useState(true);
+  const [activeInnerTab,  setActiveInnerTab] = useState<InnerTab>("profile");
   const scrollY = useRef(new Animated.Value(0)).current;
 
   const fetchUser = useCallback(async () => {
@@ -170,32 +165,30 @@ export default function ProfileScreen() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchUser();
-  }, [fetchUser]);
+  useEffect(() => { fetchUser(); }, [fetchUser]);
 
   const headerHeight = scrollY.interpolate({
-    inputRange: [0, SCROLL_DISTANCE],
+    inputRange:  [0, SCROLL_DISTANCE],
     outputRange: [EXPANDED_HEADER, COLLAPSED_HEADER],
     extrapolate: "clamp",
   });
   const avatarSize = scrollY.interpolate({
-    inputRange: [0, SCROLL_DISTANCE],
+    inputRange:  [0, SCROLL_DISTANCE],
     outputRange: [72, 38],
     extrapolate: "clamp",
   });
   const avatarTop = scrollY.interpolate({
-    inputRange: [0, SCROLL_DISTANCE],
+    inputRange:  [0, SCROLL_DISTANCE],
     outputRange: [insets.top + 40, insets.top + 16],
     extrapolate: "clamp",
   });
   const expandedNameOpacity = scrollY.interpolate({
-    inputRange: [0, SCROLL_DISTANCE * 0.5],
+    inputRange:  [0, SCROLL_DISTANCE * 0.5],
     outputRange: [1, 0],
     extrapolate: "clamp",
   });
   const compactNameOpacity = scrollY.interpolate({
-    inputRange: [SCROLL_DISTANCE * 0.5, SCROLL_DISTANCE],
+    inputRange:  [SCROLL_DISTANCE * 0.5, SCROLL_DISTANCE],
     outputRange: [0, 1],
     extrapolate: "clamp",
   });
@@ -211,21 +204,20 @@ export default function ProfileScreen() {
   }
 
   const displayUser = user ?? {
-    nombre: "—",
-    apodo: "—",
-    cantidadAmigos: 0,
-    racha: 0,
-    cumpleanos: "—",
-    image: undefined,
-    privacidad: "Público",
-    descripcion: "—",
-    plantaFavorita: "—",
-    categoriasPlantas: [],
+    nombre:             "—",
+    apodo:              "—",
+    cantidadAmigos:     0,
+    racha:              0,
+    cumpleanos:         "—",
+    image:              undefined,
+    privacidad:         "Público",
+    descripcion:        "—",
+    plantaFavorita:     "—",
+    categoriasPlantas:  [],
   };
 
   return (
     <View style={s.root}>
-
       <Animated.View style={[s.headerAnimated, { height: headerHeight }]}>
         <View style={s.headerAccentBar} />
 
@@ -250,48 +242,29 @@ export default function ProfileScreen() {
         </Animated.View>
       </Animated.View>
 
-      {activeNavTab === "profile" && (
-        <Animated.View style={[s.tabBarAnimated, { top: headerHeight, height: TAB_HEIGHT }]}>
-          <InnerTabBar activeTab={activeInnerTab} onTabPress={setActiveInnerTab} />
-        </Animated.View>
-      )}
+      <Animated.View style={[s.tabBarAnimated, { top: headerHeight, height: TAB_HEIGHT }]}>
+        <InnerTabBar activeTab={activeInnerTab} onTabPress={setActiveInnerTab} />
+      </Animated.View>
 
-      {activeNavTab === "collection" ? (
-        <View style={{ flex: 1, marginTop: EXPANDED_HEADER }}>
-          <PlantList />
-        </View>
-      ) : (
-        <Animated.ScrollView
-          contentContainerStyle={[s.content, { paddingTop: contentTop }]}
-          scrollEventThrottle={16}
-          onScroll={Animated.event(
-            [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-            { useNativeDriver: false }
-          )}
-          showsVerticalScrollIndicator={false}
-        >
-          {activeInnerTab === "profile" ? (
-            <ProfileTab
-              s={s}
-              user={displayUser}
-              onEditPress={() => router.push("/editProfileRoute")}
-            />
-          ) : (
-            <ActivityTab s={s} />
-          )}
-        </Animated.ScrollView>
-      )}
-
-      <BottomNavBar
-        activeTab={activeNavTab}
-        onTabPress={(tab) => {
-          if (tab === "identify") {
-            router.push("/identify");
-            return;
-          }
-          setActiveNavTab(tab);
-        }}
-      />
+      <Animated.ScrollView
+        contentContainerStyle={[s.content, { paddingTop: contentTop }]}
+        scrollEventThrottle={16}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          { useNativeDriver: false }
+        )}
+        showsVerticalScrollIndicator={false}
+      >
+        {activeInnerTab === "profile" ? (
+          <ProfileTab
+            s={s}
+            user={displayUser}
+            onEditPress={() => router.push("/editProfileRoute")}
+          />
+        ) : (
+          <ActivityTab s={s} />
+        )}
+      </Animated.ScrollView>
     </View>
   );
 }
@@ -428,8 +401,8 @@ function ActivityTab({ s }: { s: ReturnType<typeof useProfilesStyles> }) {
             </View>
             <View style={[
               s.activityDot,
-              item.type === "watering" ? s.activityDotWatering :
-                item.type === "new_plant" ? s.activityDotPlant : s.activityDotPhoto,
+              item.type === "watering"  ? s.activityDotWatering :
+              item.type === "new_plant" ? s.activityDotPlant    : s.activityDotPhoto,
             ]} />
           </View>
         </View>

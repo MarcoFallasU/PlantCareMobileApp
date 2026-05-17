@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppTheme } from "@/theme/designSystem";
 
-export type NavTab = "home" | "identify" | "collection" | "profile";
+export type NavTab = "home" | "identify" | "plant-list" | "profile";
 
 interface NavItem {
   key: NavTab;
@@ -33,7 +33,7 @@ export function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProps) {
   const NAV_ITEMS: NavItem[] = [
     { key: "home",       label: "Home",       icon: "home",    activeColor: colors.primary    },
     { key: "identify",   label: "Identify",   icon: "camera",  activeColor: colors.accent     },
-    { key: "collection", label: "Collection", icon: "feather", activeColor: colors.secondary  },
+    { key: "plant-list", label: "Plant List", icon: "cloud",    activeColor: colors.secondary  },
     { key: "profile",    label: "Profile",    icon: "user",    activeColor: colors.primaryPressed },
   ];
 
