@@ -13,6 +13,7 @@ interface ThemeColors {
   textSecondary: string;
   textOnPrimary: string;
   textOnSurface: string;
+  textHeader: string;
   container: string;
   primaryDisabled: string;
   primaryPressed: string;
@@ -22,6 +23,7 @@ interface ThemeColors {
 
 interface ThemeTypography {
   fontFamily: string;
+  fontFamilyDisplay: string;
   titleLg: number;
   titleMd: number;
   titleSm: number;
@@ -59,18 +61,18 @@ export interface AppTheme {
 }
 
 const palette = {
-  DARK_AMETHYST:    "#1F0034",
-  INDIGO:           "#49007A",
-  NEON_VIOLET:      "#BF5AF5",
-  GOLD:             "#FFD500",
-  SCHOOL_BUS_YELLOW:"#FDC500",
-  WHITE:            "#FFFFFF",
-  INK_BLACK:        "#03071E",
-  SURFACE_DARK:     "#2A0045",
-  CONTAINER_DARK:   "#3A0060",
-  TEXT_MUTED_DARK:  "#C4A8D8",
-  TEXT_MUTED_LIGHT: "#6B4F82",
-  ERROR:            "#E5484D",
+  DARK_AMETHYST:     "#1F0034",
+  INDIGO:            "#49007A",
+  NEON_VIOLET:       "#BF5AF5",
+  GOLD:              "#FFD500",
+  SCHOOL_BUS_YELLOW: "#FDC500",
+  WHITE:             "#FFFFFF",
+  INK_BLACK:         "#03071E",
+  SURFACE_DARK:      "#2A0045",
+  CONTAINER_DARK:    "#3A0060",
+  TEXT_MUTED_DARK:   "#C4A8D8",
+  TEXT_MUTED_LIGHT:  "#6B4F82",
+  ERROR:             "#E5484D",
 } as const;
 
 const lightColors: ThemeColors = {
@@ -85,6 +87,7 @@ const lightColors: ThemeColors = {
   textSecondary:   palette.TEXT_MUTED_LIGHT,
   textOnPrimary:   palette.INK_BLACK,
   textOnSurface:   palette.INK_BLACK,
+  textHeader:      palette.WHITE,
   primaryDisabled: "#F0D980",
   primaryPressed:  palette.SCHOOL_BUS_YELLOW,
   errorDisabled:   "#F5A3A7",
@@ -103,6 +106,7 @@ const darkColors: ThemeColors = {
   textSecondary:   palette.TEXT_MUTED_DARK,
   textOnPrimary:   palette.INK_BLACK,
   textOnSurface:   palette.WHITE,
+  textHeader:      palette.WHITE,
   primaryDisabled: "#7A6300",
   primaryPressed:  palette.SCHOOL_BUS_YELLOW,
   errorDisabled:   "#7F1D1D",
@@ -110,16 +114,17 @@ const darkColors: ThemeColors = {
 };
 
 const sharedTypography: ThemeTypography = {
-  fontFamily:    "System",
-  titleLg:       28,
-  titleMd:       22,
-  titleSm:       18,
-  bodyLg:        16,
-  bodyMd:        14,
-  caption:       12,
-  weightRegular: "400",
-  weightMedium:  "500",
-  weightBold:    "700",
+  fontFamily:        "System",
+  fontFamilyDisplay: "DeathSubway-Regular",
+  titleLg:           28,
+  titleMd:           22,
+  titleSm:           18,
+  bodyLg:            16,
+  bodyMd:            14,
+  caption:           12,
+  weightRegular:     "400",
+  weightMedium:      "500",
+  weightBold:        "700",
 };
 
 const sharedSpacing: ThemeSpacing = {
@@ -157,7 +162,7 @@ const themes: Record<ThemeMode, AppTheme> = {
 };
 
 export function getAppTheme(mode: ColorSchemeName): AppTheme {
-  return mode === "dark" ? themes.light : themes.light;
+  return mode === "light" ? themes.dark : themes.light;
 }
 
 export function useAppTheme(): AppTheme {

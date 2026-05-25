@@ -40,11 +40,10 @@ export function useHomeStyles(theme: AppTheme) {
       gap: spacing.sm,
     },
     sectionTitle: {
+      fontFamily: typography.fontFamilyDisplay,
       fontSize: typography.titleSm,
-      fontFamily: typography.fontFamily,
-      fontWeight: typography.weightBold,
       color: colors.textPrimary,
-      letterSpacing: -0.3,
+      letterSpacing: 0.5,
     },
     sectionBadge: {
       paddingHorizontal: spacing.sm,
@@ -202,10 +201,10 @@ export function useHomeStyles(theme: AppTheme) {
       justifyContent: "center",
     },
     ctaTitle: {
+      fontFamily: typography.fontFamilyDisplay,
       fontSize: typography.titleSm,
-      fontFamily: typography.fontFamily,
-      fontWeight: typography.weightBold,
       color: colors.textOnSurface,
+      letterSpacing: 0.5,
     },
     ctaSubtitle: {
       fontSize: typography.caption,

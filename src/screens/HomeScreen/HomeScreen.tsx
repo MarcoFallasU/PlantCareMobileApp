@@ -9,9 +9,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Plant, plantService } from "@/api/services/plantService";
+import { AppHeader } from "@/components/Appheader";
 import { useAppTheme } from "@/theme/designSystem";
 import { HomeStyles, MINI_ROTATIONS, useHomeStyles } from "./HomeScreenStyles";
 
@@ -57,7 +57,6 @@ function isOverdue(
 export default function HomeScreen() {
   const theme  = useAppTheme();
   const styles = useHomeStyles(theme);
-  const insets = useSafeAreaInsets();
   const router = useRouter();
 
   const [plants,  setPlants]  = useState<Plant[]>([]);
@@ -73,9 +72,7 @@ export default function HomeScreen() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchPlants();
-  }, [fetchPlants]);
+  useEffect(() => { fetchPlants(); }, [fetchPlants]);
 
   const reminders: CareReminder[] = useMemo(() => {
     return plants
@@ -109,7 +106,16 @@ export default function HomeScreen() {
   }
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={styles.root}>
+      <AppHeader
+        title="Plant Care App"
+        subtitle="Bombardeen Perú"
+        action={{
+          icon: "camera",
+          onPress: () => router.push("/(tabs)/identify"),
+        }}
+      />
+
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}

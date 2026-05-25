@@ -4,29 +4,46 @@ import { StyleSheet } from "react-native";
 export const SHADOW_OFFSET = { x: 4, y: 4 };
 
 export const HEALTH_COLORS: Record<string, string> = {
-  great:             "#22c55e",
-  okay:              "#FFD500",
-  "needs-attention": "#E5484D",
-};
-
-export const HEALTH_LABELS: Record<string, string> = {
-  great:             "✓ Saludable",
-  okay:              "~ Estable",
-  "needs-attention": "! Atención",
+  great:             "#ffd60a",
+  okay:              "#2d5a3d",
+  "needs-attention": "#ff6b35",
 };
 
 export function usePlantListStyles(theme: AppTheme) {
   const { colors, typography, spacing } = theme;
 
   return StyleSheet.create({
-    scroll: {
+    root: {
       flex: 1,
       backgroundColor: colors.background,
+    },
+    scroll: {
+      flex: 1,
     },
     content: {
       paddingHorizontal: spacing.lg,
       paddingBottom: spacing.xxl + 80,
+      paddingTop: spacing.lg,
       gap: spacing.lg,
+    },
+    centered: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.background,
+    },
+    errorText: {
+      color: colors.error,
+      fontFamily: typography.fontFamily,
+      fontSize: typography.bodyMd,
+      textAlign: "center",
+      marginBottom: spacing.md,
+    },
+    retryText: {
+      color: colors.accent,
+      fontFamily: typography.fontFamily,
+      fontWeight: typography.weightBold,
+      fontSize: typography.bodyMd,
     },
 
     searchWrapper: {
@@ -44,7 +61,7 @@ export function usePlantListStyles(theme: AppTheme) {
       fontSize: typography.bodyMd,
       fontFamily: typography.fontFamily,
       fontWeight: typography.weightRegular,
-      color: colors.textOnSurface,
+      color: colors.textPrimary,
       padding: 0,
     },
 
@@ -74,7 +91,7 @@ export function usePlantListStyles(theme: AppTheme) {
       fontSize: typography.caption,
       fontFamily: typography.fontFamily,
       fontWeight: typography.weightMedium,
-      color: colors.textOnSurface,
+      color: colors.textPrimary,
     },
     filterChipTextActive: {
       fontWeight: typography.weightBold,
@@ -87,135 +104,6 @@ export function usePlantListStyles(theme: AppTheme) {
       gap: spacing.lg,
     },
 
-    cardWrapper: {
-      width: "47%",
-    },
-    cardShadow: {
-      position: "absolute",
-      top: SHADOW_OFFSET.y,
-      left: SHADOW_OFFSET.x,
-      right: -SHADOW_OFFSET.x,
-      bottom: -SHADOW_OFFSET.y,
-      backgroundColor: colors.textPrimary,
-      opacity: 0.2,
-    },
-    card: {
-      backgroundColor: colors.surface,
-      borderWidth: 2,
-      borderColor: colors.textPrimary,
-      overflow: "hidden",
-    },
-    cardAlt: {
-      backgroundColor: colors.container,
-    },
-    plantImage: {
-      width: "100%",
-      aspectRatio: 1,
-      backgroundColor: colors.container,
-      borderBottomWidth: 2,
-      borderBottomColor: colors.textPrimary,
-    },
-    cardBody: {
-      padding: spacing.sm,
-      gap: spacing.xs,
-    },
-    plantName: {
-      fontSize: typography.bodyMd,
-      fontFamily: typography.fontFamily,
-      fontWeight: typography.weightBold,
-      color: colors.textOnSurface,
-      letterSpacing: -0.2,
-    },
-    plantSpecies: {
-      fontSize: typography.caption,
-      fontFamily: typography.fontFamily,
-      fontWeight: typography.weightMedium,
-      color: colors.accent,
-    },
-    cardDivider: {
-      borderTopWidth: 1,
-      borderStyle: "dashed",
-      borderColor: colors.textPrimary,
-      opacity: 0.3,
-    },
-    cardFooter: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
-    lastWateredRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 3,
-    },
-    lastWateredText: {
-      fontSize: typography.caption - 1,
-      fontFamily: typography.fontFamily,
-      fontWeight: typography.weightRegular,
-      color: colors.textSecondary,
-    },
-    healthDot: {
-      width: 8,
-      height: 8,
-      borderWidth: 1.5,
-      borderColor: colors.textPrimary,
-    },
-    menuTrigger: {
-      position: "absolute",
-      top: spacing.xs,
-      right: spacing.xs,
-      width: 28,
-      height: 28,
-      borderWidth: 2,
-      borderColor: colors.textPrimary,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.container,
-      zIndex: 1,
-    },
-
-    menuOverlay: {
-      flex: 1,
-      backgroundColor: "transparent",
-    },
-    dropdown: {
-      backgroundColor: colors.surface,
-      borderWidth: 2,
-      borderColor: colors.textPrimary,
-      minWidth: 140,
-      overflow: "hidden",
-    },
-    dropdownShadow: {
-      position: "absolute",
-      top: SHADOW_OFFSET.y,
-      left: SHADOW_OFFSET.x,
-      right: -SHADOW_OFFSET.x,
-      bottom: -SHADOW_OFFSET.y,
-      backgroundColor: colors.textPrimary,
-      opacity: 0.2,
-    },
-    dropdownItem: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.sm,
-      paddingVertical: spacing.md,
-      paddingHorizontal: spacing.md,
-    },
-    dropdownItemDelete: {
-      borderTopWidth: 1,
-      borderStyle: "dashed",
-      borderColor: colors.textPrimary,
-    },
-    dropdownText: {
-      fontFamily: typography.fontFamily,
-      fontSize: typography.bodyMd,
-      fontWeight: typography.weightMedium,
-      color: colors.textOnSurface,
-    },
-    dropdownTextDelete: {
-      color: colors.error,
-    },
-
     emptyWrapper: {
       marginBottom: SHADOW_OFFSET.y,
     },
@@ -226,7 +114,7 @@ export function usePlantListStyles(theme: AppTheme) {
       right: -SHADOW_OFFSET.x,
       bottom: -SHADOW_OFFSET.y,
       backgroundColor: colors.textPrimary,
-      opacity: 0.2,
+      opacity: 0.12,
     },
     emptyCard: {
       backgroundColor: colors.surface,
@@ -249,7 +137,7 @@ export function usePlantListStyles(theme: AppTheme) {
       fontSize: typography.bodyLg,
       fontFamily: typography.fontFamily,
       fontWeight: typography.weightBold,
-      color: colors.textOnSurface,
+      color: colors.textPrimary,
     },
     emptySubtitle: {
       fontSize: typography.caption,
@@ -257,27 +145,6 @@ export function usePlantListStyles(theme: AppTheme) {
       fontWeight: typography.weightRegular,
       color: colors.textSecondary,
       textAlign: "center",
-    },
-
-    centered: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      padding: spacing.xxl,
-      backgroundColor: colors.background,
-    },
-    errorText: {
-      color: colors.error,
-      fontFamily: typography.fontFamily,
-      fontSize: typography.bodyMd,
-      textAlign: "center",
-      marginBottom: spacing.md,
-    },
-    retryText: {
-      color: colors.accent,
-      fontFamily: typography.fontFamily,
-      fontWeight: typography.weightBold,
-      fontSize: typography.bodyMd,
     },
   });
 }

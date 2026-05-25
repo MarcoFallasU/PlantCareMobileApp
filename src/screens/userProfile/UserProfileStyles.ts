@@ -1,25 +1,22 @@
-import { useAppTheme } from "@/theme/designSystem";
 import { StyleSheet } from "react-native";
+import { AppTheme } from "@/theme/designSystem";
 
-const SW = { x: 4, y: 4 };
+export const SW = { x: 4, y: 4 };
 
-export function useProfilesStyles() {
-  const { colors, typography, spacing } = useAppTheme();
+export function useProfilesStyles(theme: AppTheme) {
+  const { colors, typography, spacing } = theme;
 
   return StyleSheet.create({
-
     root: {
       flex: 1,
       backgroundColor: colors.background,
     },
-
     centered: {
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.background,
     },
-
     content: {
       paddingHorizontal: spacing.lg,
       paddingBottom: spacing.xxl + 80,
@@ -45,14 +42,12 @@ export function useProfilesStyles() {
       height: 4,
       backgroundColor: colors.primary,
     },
-
     headerCompactTitle: {
       position: "absolute",
       left: 0,
       right: 0,
       alignItems: "center",
     },
-
     headerAvatarWrapper: {
       position: "absolute",
       left: spacing.lg,
@@ -80,6 +75,9 @@ export function useProfilesStyles() {
       borderColor: colors.textPrimary,
       paddingHorizontal: spacing.xs,
       paddingVertical: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 2,
     },
     avatarRachaBadgeText: {
       fontFamily: typography.fontFamily,
@@ -87,7 +85,6 @@ export function useProfilesStyles() {
       fontWeight: typography.weightBold,
       color: colors.textOnPrimary,
     },
-
     headerExpandedInfo: {
       position: "absolute",
       gap: spacing.xs,
@@ -196,11 +193,14 @@ export function useProfilesStyles() {
       opacity: 0.2,
     },
     editProfileButtonInner: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: spacing.sm,
       backgroundColor: colors.primary,
       borderWidth: 2,
       borderColor: colors.textPrimary,
       paddingVertical: spacing.md,
-      alignItems: "center",
     },
     editProfileButtonText: {
       fontFamily: typography.fontFamily,
@@ -219,35 +219,20 @@ export function useProfilesStyles() {
       paddingVertical: spacing.xs,
       borderWidth: 2,
       borderColor: colors.textPrimary,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.xs,
     },
     badgeFilled: {
-      paddingHorizontal: spacing.md,
-      paddingVertical: spacing.xs,
-      borderWidth: 2,
-      borderColor: colors.textPrimary,
       backgroundColor: colors.accent,
     },
     badgeSecondary: {
-      paddingHorizontal: spacing.md,
-      paddingVertical: spacing.xs,
-      borderWidth: 2,
-      borderColor: colors.textPrimary,
       backgroundColor: colors.primary,
     },
     badgeOutline: {
-      paddingHorizontal: spacing.md,
-      paddingVertical: spacing.xs,
-      borderWidth: 2,
-      borderColor: colors.textPrimary,
       backgroundColor: colors.surface,
     },
     badgeText: {
-      fontFamily: typography.fontFamily,
-      fontSize: typography.caption,
-      fontWeight: typography.weightBold,
-      color: colors.textOnPrimary,
-    },
-    badgeTextOnSecondary: {
       fontFamily: typography.fontFamily,
       fontSize: typography.caption,
       fontWeight: typography.weightBold,
@@ -339,9 +324,6 @@ export function useProfilesStyles() {
       flex: 1,
       gap: 2,
     },
-    infoRowEmoji: {
-      fontSize: 18,
-    },
 
     tagsWrap: {
       flexDirection: "row",
@@ -404,9 +386,6 @@ export function useProfilesStyles() {
     },
     activityIconWrapPlant: {
       backgroundColor: colors.accent + "40",
-    },
-    activityEmoji: {
-      fontSize: 22,
     },
     activityTextWrap: {
       flex: 1,

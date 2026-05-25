@@ -1,11 +1,6 @@
-/**
- * identifyStyles.ts
- * Estilos para la pantalla de identificación de plantas
- * Todos los valores dinámicos (colores) vienen del AppTheme
- * Los valores estáticos (layout, sizing) están en StyleSheet.create
- */
 
 import type { AppTheme } from "@/theme/designSystem";
+
 import { StyleSheet } from "react-native";
 
 // ─── Estilos estáticos (no dependen del tema) ─────────────────────────────────
@@ -39,7 +34,7 @@ export const staticStyles = StyleSheet.create({
     borderWidth: 2,
   },
   headerTitle: {
-    fontSize: 20,                // entre titleSm (18) y titleMd (22)
+    fontSize: 22,                // entre titleSm (18) y titleMd (22)
     fontWeight: "800",
     letterSpacing: 0.2,
   },
@@ -108,6 +103,9 @@ export const staticStyles = StyleSheet.create({
     fontSize: 14,                // bodyMd
     fontWeight: "500",           // weightMedium
     textAlign: "center",
+  },
+  titleFont: {
+    fontFamily: 'Ransom'
   },
 
   // ── Tips card ───────────────────────────────────────────────────────────────
@@ -292,7 +290,7 @@ export function dynamicStyles(theme: AppTheme) {
     },
     headerTitle: {
       color: colors.textOnSurface,
-      fontFamily: typography.fontFamily,
+      fontFamily: typography.fontFamilyDisplay,
     },
     headerSubtitle: {
       color: colors.textOnSurface + "BB",

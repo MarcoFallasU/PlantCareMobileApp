@@ -7,10 +7,11 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 
 import { Plant, plantService } from "@/api/services/plantService";
+import { AppHeader } from "@/components/Appheader";
 import { CollectionStats } from "@/components/CollectionStats";
 import { PlantCard } from "@/components/PlantCard";
 import { EditPlantFormValues } from "@/schemas/editPlantSchema";
@@ -21,19 +22,17 @@ import { usePlantListStyles } from "./UserPlantListStyles";
 const CURRENT_USER_ID = "user-1";
 
 export default function PlantList() {
-  const theme = useAppTheme();
+  const theme  = useAppTheme();
   const styles = usePlantListStyles(theme);
-  const { colors } = theme;
 
-  const [plants, setPlants] = useState<Plant[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [plants,           setPlants]          = useState<Plant[]>([]);
+  const [loading,          setLoading]         = useState(true);
+  const [refreshing,       setRefreshing]      = useState(false);
+  const [error,            setError]           = useState<string | null>(null);
+  const [searchQuery,      setSearchQuery]     = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todas");
-
-  const [editingPlant, setEditingPlant] = useState<PlantData | null>(null);
-  const [modalVisible, setModalVisible] = useState(false);
+  const [editingPlant,     setEditingPlant]    = useState<PlantData | null>(null);
+  const [modalVisible,     setModalVisible]    = useState(false);
 
   const fetchPlants = useCallback(async () => {
     try {
@@ -48,9 +47,7 @@ export default function PlantList() {
     }
   }, []);
 
-  useEffect(() => {
-    fetchPlants();
-  }, [fetchPlants]);
+  useEffect(() => { fetchPlants(); }, [fetchPlants]);
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(plants.map((p) => p.category).filter(Boolean)));
@@ -70,9 +67,9 @@ export default function PlantList() {
   }, [plants, searchQuery, selectedCategory]);
 
   const stats = useMemo(() => ({
-    total: plants.length,
+    total:      plants.length,
     categories: new Set(plants.map((p) => p.category).filter(Boolean)).size,
-    healthy: plants.filter((p) => p.health === "great").length,
+    healthy:    plants.filter((p) => p.health === "great").length,
   }), [plants]);
 
   const handleRefresh = () => {
@@ -82,10 +79,10 @@ export default function PlantList() {
 
   const handleEdit = (plant: Plant) => {
     setEditingPlant({
-      id: plant.id,
-      name: plant.name,
-      species: plant.species ?? "",
-      category: plant.category ?? "",
+      id:          plant.id,
+      name:        plant.name,
+      species:     plant.species     ?? "",
+      category:    plant.category    ?? "",
       wateringDays: plant.wateringDays ?? 1,
     });
     setModalVisible(true);
@@ -101,49 +98,25 @@ export default function PlantList() {
   };
 
   const handleSave = async (id: string, values: EditPlantFormValues) => {
-    // Guardar snapshot del estado anterior por si hay que revertir.
-    const previous = plants.find((p) => p.id === id);
-
-    // Optimistic update: la lista se actualiza de inmediato, sin esperar al servidor.
-    // El usuario ve el cambio al instante y el modal muestra "Sincronizando...".
+    await plantService.update(id, {
+      name:         values.name,
+      species:      values.species,
+      category:     values.category,
+      wateringDays: Number(values.wateringDays),
+    });
     setPlants((prev) =>
       prev.map((pl) =>
         pl.id === id
-          ? {
-              ...pl,
-              name: values.name,
-              species: values.species,
-              category: values.category,
-              wateringDays: Number(values.wateringDays),
-            }
+          ? { ...pl, ...values, wateringDays: Number(values.wateringDays) }
           : pl
       )
     );
-
-    try {
-      await plantService.update(id, {
-        name: values.name,
-        species: values.species,
-        category: values.category,
-        wateringDays: Number(values.wateringDays),
-      });
-      // Éxito: no es necesario hacer nada, el estado local ya está correcto.
-    } catch (err) {
-      // Revertir el optimistic update si el servidor falló.
-      if (previous) {
-        setPlants((prev) =>
-          prev.map((pl) => (pl.id === id ? previous : pl))
-        );
-      }
-      // Re-lanzar para que el modal pueda mostrar el toast de error.
-      throw err;
-    }
   };
 
   if (loading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={theme.colors.primary} />
       </View>
     );
   }
@@ -160,7 +133,12 @@ export default function PlantList() {
   }
 
   return (
-    <>
+    <View style={styles.root}>
+      <AppHeader
+        title="Mi Colección"
+        subtitle={`${plants.length} plantas registradas`}
+      />
+
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -168,16 +146,16 @@ export default function PlantList() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            colors={[colors.primary]}
+            colors={[theme.colors.primary]}
           />
         }
       >
         <View style={styles.searchWrapper}>
-          <Feather name="search" size={16} color={colors.textSecondary} />
+          <Feather name="search" size={16} color={theme.colors.textSecondary} />
           <TextInput
             style={styles.searchInput}
             placeholder="Buscar plantas..."
-            placeholderTextColor={colors.textSecondary}
+            placeholderTextColor={theme.colors.textSecondary}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
@@ -186,13 +164,13 @@ export default function PlantList() {
               onPress={() => setSearchQuery("")}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Feather name="x" size={16} color={colors.textSecondary} />
+              <Feather name="x" size={16} color={theme.colors.textSecondary} />
             </TouchableOpacity>
           )}
         </View>
 
         <View style={styles.filterRow}>
-          <Feather name="filter" size={14} color={colors.textSecondary} />
+          <Feather name="filter" size={14} color={theme.colors.textSecondary} />
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -239,7 +217,7 @@ export default function PlantList() {
             <View style={styles.emptyShadow} />
             <View style={styles.emptyCard}>
               <View style={styles.emptyIconBox}>
-                <Feather name="search" size={24} color={colors.textSecondary} />
+                <Feather name="search" size={24} color={theme.colors.textSecondary} />
               </View>
               <Text style={styles.emptyTitle}>Sin resultados</Text>
               <Text style={styles.emptySubtitle}>
@@ -251,9 +229,9 @@ export default function PlantList() {
 
         <CollectionStats
           stats={[
-            { value: stats.total,      label: "Total plantas", color: colors.primary        },
-            { value: stats.categories, label: "Categorías",    color: colors.secondary      },
-            { value: stats.healthy,    label: "Saludables",    color: colors.accent         },
+            { value: stats.total,      label: "Total plantas", color: theme.colors.accent   },
+            { value: stats.categories, label: "Categorías",    color: theme.colors.secondary },
+            { value: stats.healthy,    label: "Saludables",    color: theme.colors.primary   },
           ]}
         />
       </ScrollView>
@@ -264,6 +242,6 @@ export default function PlantList() {
         onClose={() => setModalVisible(false)}
         onSave={handleSave}
       />
-    </>
+    </View>
   );
 }
