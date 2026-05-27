@@ -7,7 +7,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 
 import { Plant, plantService } from "@/api/services/plantService";
@@ -79,10 +79,10 @@ export default function PlantList() {
 
   const handleEdit = (plant: Plant) => {
     setEditingPlant({
-      id:          plant.id,
-      name:        plant.name,
-      species:     plant.species     ?? "",
-      category:    plant.category    ?? "",
+      id:           plant.id,
+      name:         plant.name,
+      species:      plant.species      ?? "",
+      category:     plant.category     ?? "",
       wateringDays: plant.wateringDays ?? 1,
     });
     setModalVisible(true);
@@ -229,7 +229,7 @@ export default function PlantList() {
 
         <CollectionStats
           stats={[
-            { value: stats.total,      label: "Total plantas", color: theme.colors.accent   },
+            { value: stats.total,      label: "Total plantas", color: theme.colors.accent    },
             { value: stats.categories, label: "Categorías",    color: theme.colors.secondary },
             { value: stats.healthy,    label: "Saludables",    color: theme.colors.primary   },
           ]}

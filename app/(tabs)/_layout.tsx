@@ -5,7 +5,7 @@ const PATH_TO_TAB: Record<string, NavTab> = {
   "/":           "home",
   "/identify":   "identify",
   "/plant-list": "plant-list",
-  "/profile":    "profile",
+  "/settings":   "settings",
 };
 
 function TabBarConnected() {
@@ -20,6 +20,7 @@ function TabBarConnected() {
       identify:   "/identify",
       "plant-list": "/plant-list",
       profile:    "/profile",
+      settings:   "/settings",
     };
     router.push(paths[tab] as any);
   };
@@ -36,6 +37,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index"      />
       <Tabs.Screen name="identify"   />
       <Tabs.Screen name="plant-list" />
+      <Tabs.Screen name="settings" />
     </Tabs>
   );
 }

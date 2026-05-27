@@ -40,7 +40,6 @@ const CameraService = {
     };
   },
 
-  // ── Galería — permiso YA resuelto antes de llamar esto ──────────────────────
   async pickFromGallery(): Promise<string | null> {
     const res = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,

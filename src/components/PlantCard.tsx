@@ -14,14 +14,15 @@ import {
 import { Plant } from "@/api/services/plantService";
 import { useAppTheme } from "@/theme/designSystem";
 import { HEALTH_COLORS, SHADOW_OFFSET } from "../screens/UserPlantList/UserPlantListStyles";
+import { PlantDetailModal } from "../screens/userProfile/PlantDetailModal";
 
-const SCREEN_WIDTH = Dimensions.get("window").width;
+const SCREEN_WIDTH  = Dimensions.get("window").width;
 const DROPDOWN_WIDTH = 140;
 
 interface PlantCardProps {
   plant: Plant;
   index: number;
-  onEdit: (plant: Plant) => void;
+  onEdit:   (plant: Plant) => void;
   onDelete: (plant: Plant) => void;
 }
 
@@ -31,8 +32,9 @@ export function PlantCard({ plant, index, onEdit, onDelete }: PlantCardProps) {
   const health = plant.health ?? "okay";
 
   const triggerRef = useRef<View>(null);
-  const [menuVisible, setMenuVisible] = useState(false);
-  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+  const [detailVisible, setDetailVisible] = useState(false);
+  const [menuVisible,   setMenuVisible]   = useState(false);
+  const [menuPos,       setMenuPos]       = useState({ top: 0, left: 0 });
 
   const handleMenuOpen = () => {
     if (!triggerRef.current) return;
@@ -178,7 +180,11 @@ export function PlantCard({ plant, index, onEdit, onDelete }: PlantCardProps) {
   return (
     <View style={s.wrapper}>
       <View style={s.shadow} />
-      <View style={s.card}>
+      <TouchableOpacity
+        style={s.card}
+        onPress={() => setDetailVisible(true)}
+        activeOpacity={0.85}
+      >
         <View>
           <Image
             source={{ uri: plant.image ?? "https://picsum.photos/seed/plant/200" }}
@@ -187,7 +193,10 @@ export function PlantCard({ plant, index, onEdit, onDelete }: PlantCardProps) {
           <TouchableOpacity
             ref={triggerRef}
             style={s.menuTrigger}
-            onPress={handleMenuOpen}
+            onPress={(e) => {
+              e.stopPropagation();
+              handleMenuOpen();
+            }}
             activeOpacity={0.7}
           >
             <Feather name="more-horizontal" size={14} color={colors.textOnSurface} />
@@ -210,7 +219,21 @@ export function PlantCard({ plant, index, onEdit, onDelete }: PlantCardProps) {
             <View style={s.healthDot} />
           </View>
         </View>
-      </View>
+      </TouchableOpacity>
+
+      <PlantDetailModal
+        visible={detailVisible}
+        plant={plant}
+        onClose={() => setDetailVisible(false)}
+        onEditPress={(p) => {
+          setDetailVisible(false);
+          onEdit(p);
+        }}
+        onDelete={(p) => {
+          setDetailVisible(false);
+          onDelete(p);
+        }}
+      />
 
       <Modal
         visible={menuVisible}
