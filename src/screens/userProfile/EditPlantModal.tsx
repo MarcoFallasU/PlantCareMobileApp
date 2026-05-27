@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Controller, FieldErrors, useForm } from "react-hook-form";
 import {
   KeyboardAvoidingView,
@@ -13,6 +13,9 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+  
+
 
 import { InputText } from "@/components/InputText";
 import { Toast } from "@/components/Toast";
@@ -99,7 +102,7 @@ export function EditPlantModal({ visible, plant, onClose, onSave }: EditPlantMod
 
   // ── Estilos del sheet ─────────────────────────────────────────────────────
 
-  const s = StyleSheet.create({
+  const s = useMemo(() => StyleSheet.create({
     overlay: {
       flex: 1,
       backgroundColor: "rgba(0,0,0,0.55)",
@@ -163,7 +166,7 @@ export function EditPlantModal({ visible, plant, onClose, onSave }: EditPlantMod
       fontWeight: typography.weightBold,
       color: colors.textOnPrimary,
     },
-  });
+  }), [colors, spacing, radius, typography, isDark, insets]);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>

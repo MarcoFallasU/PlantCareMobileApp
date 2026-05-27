@@ -47,7 +47,7 @@ export function AppHeader({ title, subtitle, action }: AppHeaderProps) {
     title: {
       fontFamily: typography.fontFamilyDisplay,
       fontSize: typography.titleMd,
-      color: colors.textHeader,
+      color: colors.textBlackContrast,
       letterSpacing: 0.5,
     },
     subtitle: {

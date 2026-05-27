@@ -1,11 +1,12 @@
 import { useAppTheme } from "@/theme/designSystem";
+import { useMemo } from "react";
 import { StyleSheet } from "react-native";
 
 export function useInputTextStyles() {
   const { colors, typography, spacing, radius, mode } = useAppTheme();
   const isDark = mode === "dark";
 
-  return StyleSheet.create({
+  return useMemo(() => StyleSheet.create({
     wrapper: {
       gap: spacing.xs,
     },
@@ -65,5 +66,5 @@ export function useInputTextStyles() {
       color: colors.error,
       letterSpacing: 0.1,
     },
-  });
+  }), [colors, typography, spacing, radius, isDark]);
 }

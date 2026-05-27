@@ -19,7 +19,6 @@ function TabBarConnected() {
       home:       "/",
       identify:   "/identify",
       "plant-list": "/plant-list",
-      profile:    "/profile",
       settings:   "/settings",
     };
     router.push(paths[tab] as any);

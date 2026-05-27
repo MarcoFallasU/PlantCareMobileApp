@@ -29,7 +29,6 @@ export default function EditProfileScreen() {
   const { colors } = theme;
   const router = useRouter();
   const { toast, showToast, hideToast } = useToast();
-
   const [loading, setLoading] = useState(true);
 
   const {
@@ -40,11 +39,7 @@ export default function EditProfileScreen() {
   } = useForm<EditProfileFormValues>({
     resolver: zodResolver(editProfileSchema),
     defaultValues: {
-      nombre:         "",
-      apodo:          "",
-      descripcion:    "",
-      plantaFavorita: "",
-      cumpleanos:     "",
+      nombre: "", apodo: "", descripcion: "", plantaFavorita: "", cumpleanos: "",
     },
     mode: "onBlur",
   });
@@ -70,13 +65,7 @@ export default function EditProfileScreen() {
 
   const onSubmit = async (values: EditProfileFormValues) => {
     try {
-      await userService.update(CURRENT_USER_ID, {
-        nombre:         values.nombre,
-        apodo:          values.apodo,
-        descripcion:    values.descripcion,
-        plantaFavorita: values.plantaFavorita,
-        cumpleanos:     values.cumpleanos,
-      });
+      await userService.update(CURRENT_USER_ID, values);
       showToast("success", "Perfil actualizado correctamente.");
       reset(values);
     } catch {
@@ -86,10 +75,46 @@ export default function EditProfileScreen() {
 
   const onInvalid = (formErrors: FieldErrors<EditProfileFormValues>) => {
     const firstError = Object.values(formErrors)[0];
-    if (firstError?.message) {
-      showToast("error", firstError.message as string);
-    }
+    if (firstError?.message) showToast("error", firstError.message as string);
   };
+
+  // ─── Renders memoizados — evitan re-renders al subir el teclado ───────────────
+
+  const renderNombre = useCallback(
+    ({ field: { onChange, onBlur, value } }: any) => (
+      <InputText label="Nombre" icon="user" placeholder="Tu nombre"
+        value={value} onChangeText={onChange} onBlur={onBlur}
+        error={errors.nombre?.message} />
+    ), [errors.nombre?.message]);
+
+  const renderApodo = useCallback(
+    ({ field: { onChange, onBlur, value } }: any) => (
+      <InputText label="Apodo" icon="at-sign" placeholder="tu_apodo"
+        value={value} onChangeText={onChange} onBlur={onBlur}
+        error={errors.apodo?.message} />
+    ), [errors.apodo?.message]);
+
+  const renderCumpleanos = useCallback(
+    ({ field: { onChange, onBlur, value } }: any) => (
+      <InputText label="Cumpleaños" icon="gift" placeholder="14 Agosto"
+        value={value} onChangeText={onChange} onBlur={onBlur}
+        error={errors.cumpleanos?.message} />
+    ), [errors.cumpleanos?.message]);
+
+  const renderDescripcion = useCallback(
+    ({ field: { onChange, onBlur, value } }: any) => (
+      <InputText label="Descripción" icon="file-text" placeholder="Contá algo sobre vos..."
+        value={value} onChangeText={onChange} onBlur={onBlur}
+        multiline error={errors.descripcion?.message} />
+    ), [errors.descripcion?.message]);
+
+  const renderPlantaFavorita = useCallback(
+    ({ field: { onChange, onBlur, value } }: any) => (
+      <InputText label="Planta favorita" icon="heart" placeholder="Ej: Monstera deliciosa"
+        value={value} onChangeText={onChange} onBlur={onBlur}
+        error={errors.plantaFavorita?.message} />
+    ), [errors.plantaFavorita?.message]);
+
 
   if (loading) {
     return (
@@ -105,11 +130,7 @@ export default function EditProfileScreen() {
 
       <View style={s.header}>
         <View style={s.headerAccentBar} />
-        <TouchableOpacity
-          style={s.backButton}
-          onPress={() => router.back()}
-          activeOpacity={0.7}
-        >
+        <TouchableOpacity style={s.backButton} onPress={() => router.back()} activeOpacity={0.7}>
           <Feather name="arrow-left" size={18} color={colors.textOnSurface} />
         </TouchableOpacity>
         <Text style={s.headerTitle}>Editar perfil</Text>
@@ -117,7 +138,8 @@ export default function EditProfileScreen() {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+
       >
         <ScrollView
           contentContainerStyle={s.scrollContent}
@@ -141,54 +163,10 @@ export default function EditProfileScreen() {
             <View style={[s.sectionCard, { transform: [{ rotate: "-0.5deg" }] }]}>
               <Text style={s.sectionTitle}>Información personal</Text>
               <View style={s.sectionDivider} />
+              <Controller control={control} name="nombre"      render={renderNombre} />
+              <Controller control={control} name="apodo"       render={renderApodo} />
+              <Controller control={control} name="cumpleanos"  render={renderCumpleanos} />
 
-              <Controller
-                control={control}
-                name="nombre"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <InputText
-                    label="Nombre"
-                    icon="user"
-                    placeholder="Tu nombre"
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    error={errors.nombre?.message}
-                  />
-                )}
-              />
-
-              <Controller
-                control={control}
-                name="apodo"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <InputText
-                    label="Apodo"
-                    icon="at-sign"
-                    placeholder="tu_apodo"
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    error={errors.apodo?.message}
-                  />
-                )}
-              />
-
-              <Controller
-                control={control}
-                name="cumpleanos"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <InputText
-                    label="Cumpleaños"
-                    icon="gift"
-                    placeholder="14 Agosto"
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    error={errors.cumpleanos?.message}
-                  />
-                )}
-              />
             </View>
           </View>
 
@@ -197,39 +175,9 @@ export default function EditProfileScreen() {
             <View style={[s.sectionCard, { transform: [{ rotate: "0.5deg" }] }]}>
               <Text style={s.sectionTitle}>Sobre vos</Text>
               <View style={s.sectionDivider} />
+              <Controller control={control} name="descripcion"     render={renderDescripcion} />
+              <Controller control={control} name="plantaFavorita"  render={renderPlantaFavorita} />
 
-              <Controller
-                control={control}
-                name="descripcion"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <InputText
-                    label="Descripción"
-                    icon="file-text"
-                    placeholder="Contá algo sobre vos..."
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    multiline
-                    error={errors.descripcion?.message}
-                  />
-                )}
-              />
-
-              <Controller
-                control={control}
-                name="plantaFavorita"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <InputText
-                    label="Planta favorita"
-                    icon="heart"
-                    placeholder="Ej: Monstera deliciosa"
-                    value={value}
-                    onChangeText={onChange}
-                    onBlur={onBlur}
-                    error={errors.plantaFavorita?.message}
-                  />
-                )}
-              />
             </View>
           </View>
 
@@ -240,15 +188,8 @@ export default function EditProfileScreen() {
             activeOpacity={0.8}
           >
             <View style={s.saveButtonShadow} />
-            <View style={[
-              s.saveButtonInner,
-              (!isDirty || isSubmitting) && s.saveButtonInnerDisabled,
-            ]}>
-              <Feather
-                name={isSubmitting ? "loader" : "check"}
-                size={16}
-                color={colors.textOnPrimary}
-              />
+            <View style={[s.saveButtonInner, (!isDirty || isSubmitting) && s.saveButtonInnerDisabled]}>
+              <Feather name={isSubmitting ? "loader" : "check"} size={16} color={colors.textOnPrimary} />
               <Text style={s.saveButtonText}>
                 {isSubmitting ? "Guardando..." : "Guardar cambios"}
               </Text>

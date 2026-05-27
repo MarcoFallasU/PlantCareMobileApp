@@ -1,4 +1,5 @@
 import { AppTheme } from "@/theme/designSystem";
+import { useMemo } from "react";
 import { StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -8,7 +9,7 @@ export function useEditProfileStyles(theme: AppTheme) {
   const { colors, typography, spacing } = theme;
   const insets = useSafeAreaInsets();
 
-  return StyleSheet.create({
+  return useMemo(() => StyleSheet.create({
     root: {
       flex: 1,
       backgroundColor: colors.background,
@@ -167,7 +168,7 @@ export function useEditProfileStyles(theme: AppTheme) {
       color: colors.textOnPrimary,
       letterSpacing: 0.3,
     },
-  });
+  }), [theme, insets]); 
 }
 
 export type EditProfileStyles = ReturnType<typeof useEditProfileStyles>;

@@ -1,5 +1,7 @@
 import { Feather } from "@expo/vector-icons";
+
 import React, { useState } from "react";
+
 import {
   Image,
   KeyboardAvoidingView,
@@ -16,10 +18,14 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Plant } from "@/api/services/plantService";
+import { useStreak } from "@/hooks/UseStreak";
+import { useToast } from "@/hooks/useToast";
 import { useAppTheme } from "@/theme/designSystem";
 
 const SW = { x: 4, y: 4 };
 const ROTATIONS = [-0.8, 1.2, -1.5, 0.6] as const;
+
+
 
 interface JournalEntry {
   id: number;
@@ -43,17 +49,20 @@ export function PlantDetailModal({
   onEditPress,
   onDelete,
 }: PlantDetailModalProps) {
-  const theme  = useAppTheme();
+
+  const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const { colors, typography, spacing } = theme;
+  const { toast, showToast, hideToast } = useToast();
 
   const [showAddNote, setShowAddNote] = useState(false);
-  const [newNote,     setNewNote]     = useState("");
-  const [journal,     setJournal]     = useState<JournalEntry[]>([
-    { id: 1, type: "water", date: "Hace 2 días",  note: "Regué y roció las hojas" },
-    { id: 2, type: "note",  date: "Hace 5 días",  note: "Nueva hoja empezando a abrirse" },
+  const [newNote, setNewNote] = useState("");
+  const [journal, setJournal] = useState<JournalEntry[]>([
+    { id: 1, type: "water", date: "Hace 2 días", note: "Regué y roció las hojas" },
+    { id: 2, type: "note", date: "Hace 5 días", note: "Nueva hoja empezando a abrirse" },
     { id: 3, type: "water", date: "Hace 10 días", note: "Riego abundante" },
   ]);
+
 
   const handleAddNote = () => {
     if (!newNote.trim()) return;
@@ -65,12 +74,21 @@ export function PlantDetailModal({
     setShowAddNote(false);
   };
 
-  const handleWater = () => {
-    if (!plant) return;
-    setJournal((prev) => [
-      { id: Date.now(), type: "water", date: "Ahora", note: "Regué la planta" },
-      ...prev,
-    ]);
+  const { waterPlant } = useStreak();
+
+  const handleWater = async () => {
+    const { incremented } = await waterPlant();
+    console.log("asdasd")
+    console.log(incremented);
+    setJournal((prev) =>[
+    { id: Date.now(), type: "water", date: "Ahora", note: "Regué la planta" },
+    ...prev,
+  ]);
+    console.log(incremented);
+    if (incremented) showToast("success", "¡Racha incrementada!");
+    else{ showToast("error", "Planta regada, pero la racha no se incrementó.");
+      console.log("Planta regada, pero la racha no se incrementó.");
+    }
   };
 
   const CARE_NOTES = [
@@ -579,8 +597,8 @@ export function PlantDetailModal({
                             {plant?.health === "great"
                               ? "Saludable"
                               : plant?.health === "needs-attention"
-                              ? "Necesita atención"
-                              : "Estable"}
+                                ? "Necesita atención"
+                                : "Estable"}
                           </Text>
                         </View>
                       </View>

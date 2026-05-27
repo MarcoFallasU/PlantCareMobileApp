@@ -1,5 +1,5 @@
-import { StyleSheet } from "react-native";
 import { AppTheme } from "@/theme/designSystem";
+import { StyleSheet } from "react-native";
 
 export const SHADOW_OFFSET = { x: 4, y: 4 };
 export const MINI_ROTATIONS = [-1.2, 1.5, -0.8, 1.0] as const;
@@ -74,7 +74,7 @@ export function useHomeStyles(theme: AppTheme) {
       fontSize: typography.caption,
       fontFamily: typography.fontFamily,
       fontWeight: typography.weightBold,
-      color: colors.textOnSurface,
+      color: colors.textBlackContrast,
     },
 
     paperCardWrapper: {
@@ -203,14 +203,14 @@ export function useHomeStyles(theme: AppTheme) {
     ctaTitle: {
       fontFamily: typography.fontFamilyDisplay,
       fontSize: typography.titleSm,
-      color: colors.textOnSurface,
+      color: colors.textBlackContrast,
       letterSpacing: 0.5,
     },
     ctaSubtitle: {
       fontSize: typography.caption,
       fontFamily: typography.fontFamily,
       fontWeight: typography.weightRegular,
-      color: colors.textSecondary,
+      color: colors.textBlackContrast,
       marginTop: 2,
     },
 

@@ -1,5 +1,5 @@
-import { StyleSheet } from "react-native";
 import { AppTheme } from "@/theme/designSystem";
+import { StyleSheet } from "react-native";
 
 export const SW = { x: 4, y: 4 };
 
@@ -71,13 +71,13 @@ export function useSettingsStyles(theme: AppTheme) {
     profileName: {
       fontFamily: typography.fontFamilyDisplay,
       fontSize: typography.titleSm,
-      color: colors.textHeader,
+      color: colors.textBlackContrast,
       letterSpacing: 0.5,
     },
     profileSince: {
       fontFamily: typography.fontFamily,
       fontSize: typography.caption,
-      color: colors.textHeader,
+      color: colors.textBlackContrast,
       opacity: 0.8,
       marginTop: 2,
       marginBottom: spacing.sm,
@@ -211,13 +211,13 @@ export function useSettingsStyles(theme: AppTheme) {
     streakTitle: {
       fontFamily: typography.fontFamilyDisplay,
       fontSize: typography.titleSm,
-      color: colors.textOnSurface,
+      color: colors.textBlackContrast,
       letterSpacing: 0.5,
     },
     streakSubtitle: {
       fontFamily: typography.fontFamily,
       fontSize: typography.caption,
-      color: colors.textOnSurface,
+      color: colors.textBlackContrast,
       opacity: 0.8,
       marginTop: 2,
     },
@@ -230,7 +230,7 @@ export function useSettingsStyles(theme: AppTheme) {
     streakDaysLabel: {
       fontFamily: typography.fontFamily,
       fontSize: typography.caption - 1,
-      color: colors.textOnSurface,
+      color: colors.textBlackContrast,
       opacity: 0.8,
       textAlign: "right",
     },

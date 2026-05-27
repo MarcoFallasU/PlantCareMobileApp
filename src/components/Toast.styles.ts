@@ -1,60 +1,20 @@
-import { useAppTheme } from "@/theme/designSystem";
+import { AppTheme } from "@/theme/designSystem";
 import { StyleSheet } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export function useToastStyles() {
-  const { colors, typography, spacing, radius, mode } = useAppTheme();
-  const insets = useSafeAreaInsets();
-  const isDark = mode === "dark";
+export const IMG_WIDTH  = 160+40;
+export const IMG_HEIGHT = 128+40;
 
+export function makeToastStyles({ spacing, radius }: AppTheme) {
   return StyleSheet.create({
-    // Posicionado en la parte superior, sobre todo el contenido
     container: {
-      position: "absolute",
-      top: insets.top + spacing.sm,
-      left: spacing.lg,
-      right: spacing.lg,
-      zIndex: 999,
-      borderRadius: radius.xl,
-      paddingVertical: spacing.md,
-      paddingHorizontal: spacing.lg,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.sm,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.25,
-      shadowRadius: 12,
-      elevation: 12,
+      position:  "absolute",
+      right:     spacing.lg,     // 16px desde la derecha
+      zIndex:    9999,
     },
-    success: {
-      backgroundColor: isDark ? "#14532D" : "#DCFCE7",
-      borderWidth: 1,
-      borderColor: isDark ? "#16A34A" : "#86EFAC",
-    },
-    error: {
-      backgroundColor: isDark ? "#4C0519" : "#FFE4E6",
-      borderWidth: 1,
-      borderColor: isDark ? colors.error : "#FDA4AF",
-    },
-    icon: {
-      fontSize: 18,
-    },
-    message: {
-      flex: 1,
-      fontFamily: typography.fontFamily,
-      fontSize: typography.bodyMd,
-      fontWeight: typography.weightMedium,
-      color: colors.textPrimary,
-    },
-    closeButton: {
-      paddingHorizontal: spacing.xs,
-    },
-    closeButtonText: {
-      fontFamily: typography.fontFamily,
-      fontSize: typography.caption,
-      fontWeight: typography.weightBold,
-      color: colors.textSecondary,
+    image: {
+      width:  IMG_WIDTH,
+      height: IMG_HEIGHT,
     },
   });
 }
+  

@@ -11,6 +11,7 @@ export interface User {
   plantaFavorita?: string;
   cumpleanos?: string;
   racha?: number;
+  lastWateredDate?: string;
   cantidadAmigos?: number;
   privacidad?: string;
   categoriasPlantas?: string[];
@@ -26,6 +27,16 @@ export interface UserUpdate {
   image?: string;
 }
 
+export interface StreakCheckResult {
+  racha: number;
+  lastWateredDate: string | null;
+}
+
+export interface WaterResult {
+  racha: number;
+  incremented: boolean;
+}
+
 export const userService = {
   getById: async (userId: string): Promise<User> => {
     const { data } = await client.get<User>(ROUTES.USERS.BY_ID(userId));
@@ -35,5 +46,19 @@ export const userService = {
   update: async (userId: string, payload: UserUpdate): Promise<User> => {
     const { data } = await client.put<User>(ROUTES.USERS.BY_ID(userId), payload);
     return data;
+  },
+
+  checkStreak: async (userId: string): Promise<StreakCheckResult> => {
+    const { data } = await client.post<StreakCheckResult>(
+      ROUTES.USERS.CHECK_STREAK(userId)
+    );
+    return data;
+  },
+
+  registerWatering: async (userId: string): Promise<WaterResult> => {
+    const response = await client.post<WaterResult>(ROUTES.USERS.WATER(userId));
+    console.log("STATUS:", response.status);
+    console.log("RAW DATA:", JSON.stringify(response.data));
+    return response.data;
   },
 };

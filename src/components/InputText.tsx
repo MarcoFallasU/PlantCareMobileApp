@@ -1,15 +1,14 @@
 import { useAppTheme } from "@/theme/designSystem";
 import React, { useState } from "react";
 import {
-    Text,
-    TextInput,
-    TextInputProps,
-    TextStyle,
-    View,
-    ViewStyle,
+  Text,
+  TextInput,
+  TextInputProps,
+  TextStyle,
+  View,
+  ViewStyle,
 } from "react-native";
 import { useInputTextStyles } from "./InputTextStyles";
-
 
 export interface InputTextProps extends Omit<TextInputProps, "style"> {
   label?: string;
@@ -60,18 +59,17 @@ export function InputText({
 
         <TextInput
           style={[s.input, multiline && s.inputMultiline, inputStyle]}
-          placeholderTextColor={colors.textSecondary + "80"}
-          multiline={multiline}
-          numberOfLines={multiline ? 3 : 1}
-          autoCapitalize="none"
-          autoCorrect={false}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
+          //placeholderTextColor={colors.textSecondary + "80"}
+          //multiline={multiline}
+          //numberOfLines={multiline ? 3 : 1}
+          //autoCapitalize="none"
+          //autoCorrect={false}
+          //onFocus={handleFocus}
+          //onBlur={handleBlur}
           {...rest}
         />
       </View>
 
-      {/* Error inline — solo se renderiza si hay mensaje */}
       {!!error && <Text style={s.errorText}>{error}</Text>}
     </View>
   );
