@@ -53,7 +53,7 @@ export function TapedCard({
     },
     title: {
       fontSize: typography.bodyLg,
-      fontFamily: typography.fontFamily,
+      fontFamily: typography.fontFamilyDisplay,
       fontWeight: typography.weightBold,
       color: colors.textOnSurface,
       marginTop: spacing.sm,

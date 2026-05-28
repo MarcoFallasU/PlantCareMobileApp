@@ -352,7 +352,7 @@ export default function IdentifyScreen() {
             <View style={[S.viewfinderIconBox, D.viewfinderIconBox]}>
               <Ionicons name="camera" size={40} color={theme.colors.textOnSurface} />
             </View>
-            <Text style={[S.viewfinderTitle, D.viewfinderTitle]}>Listo para identificar</Text>
+            <Text style={[D.viewfinderTitle]}>Listo para identificar</Text>
             <Text style={[S.viewfinderSubtitle, D.viewfinderSubtitle]}>
               Toma una foto clara de la planta
             </Text>
@@ -511,7 +511,7 @@ export default function IdentifyScreen() {
   return (
     <View style={[S.root, D.root]}>
       <View style={[S.tabHeader, D.header, { paddingTop: insets.top + 8 }]}>
-        <Text style={[S.headerTitle,    D.headerTitle]}   >Identificar Planta</Text>
+        <Text style={[D.headerTitle]}>Identificar Planta</Text>
         <Text style={[S.headerSubtitle, D.headerSubtitle]}>Toma o sube una foto</Text>
       </View>
 

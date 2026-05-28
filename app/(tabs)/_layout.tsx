@@ -6,6 +6,7 @@ const PATH_TO_TAB: Record<string, NavTab> = {
   "/identify":   "identify",
   "/plant-list": "plant-list",
   "/settings":   "settings",
+  "/chat":       "chat"
 };
 
 function TabBarConnected() {
@@ -20,6 +21,7 @@ function TabBarConnected() {
       identify:   "/identify",
       "plant-list": "/plant-list",
       settings:   "/settings",
+      chat:       "/chat"
     };
     router.push(paths[tab] as any);
   };

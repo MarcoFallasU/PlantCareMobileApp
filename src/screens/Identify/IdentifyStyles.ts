@@ -34,7 +34,7 @@ export const staticStyles = StyleSheet.create({
     borderWidth: 2,
   },
   headerTitle: {
-    fontSize: 22,                // entre titleSm (18) y titleMd (22)
+    fontSize: 22,             
     fontWeight: "800",
     letterSpacing: 0.2,
   },
@@ -95,7 +95,7 @@ export const staticStyles = StyleSheet.create({
     borderWidth: 2,              // neo-brutalist
   },
   viewfinderTitle: {
-    fontSize: 18,                // titleSm
+                   // titleSm
     fontWeight: "800",
     letterSpacing: 0.2,
   },
@@ -289,7 +289,7 @@ export function dynamicStyles(theme: AppTheme) {
       color: colors.textPrimary,
     },
     headerTitle: {
-      color: colors.textOnSurface,
+      color: colors.textBlackContrast,
       fontFamily: typography.fontFamilyDisplay,
     },
     headerSubtitle: {
@@ -318,8 +318,9 @@ export function dynamicStyles(theme: AppTheme) {
       borderColor: colors.textPrimary,
     },
     viewfinderTitle: {
+      fontSize: 18, 
       color: colors.textOnSurface,
-      fontFamily: typography.fontFamily,
+      fontFamily: typography.fontFamilyDisplay,
     },
     viewfinderSubtitle: {
       color: colors.textSecondary,

@@ -1,4 +1,5 @@
 import { ThemeProvider } from "@/context/ThemeContext";
+import { ChatProvider } from "@/context/chatContext";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -9,12 +10,11 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
-    Ransom: require("../src/theme/Ransom.ttf"),
+    Ransom:               require("../src/theme/Ransom.ttf"),
     "DeathSubway-Regular": require("../src/theme/DeathSubway-Regular.ttf"),
-    "Pinkend": require("../src/theme/Pinkend.ttf"),
-    
+    Pinkend:              require("../src/theme/Pinkend.ttf"),
   });
-  
+
   useEffect(() => {
     if (fontsLoaded) {
       SplashScreen.hideAsync();
@@ -27,10 +27,13 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="editProfileRoute" />
-    </Stack>
+      <ChatProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="editProfileRoute" />
+          <Stack.Screen name="chat" />
+        </Stack>
+      </ChatProvider>
     </ThemeProvider>
   );
 }
